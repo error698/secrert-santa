@@ -1,0 +1,122 @@
+<main>
+  <h1 class="title">Secret Santa</h1>
+  <p class="when" id="when"></p>
+
+  <!-- no event on this device yet: create one, or open one with its organiser key -->
+  <section class="view" id="create" aria-labelledby="createT" hidden>
+    <form class="guide" id="createForm">
+      <h2 id="createT">Start a Secret Santa</h2>
+      <p class="hint">You'll get an organiser key. Keep it safe: it's the only way back into this event from another device.</p>
+      <label class="field"><span>Event name</span><input name="name" required maxlength="80" placeholder="Family Santa 2026" autocomplete="off"></label>
+      <label class="field"><span>Your name</span><input name="organizerName" required maxlength="60" placeholder="Manas" autocomplete="name"></label>
+      <label class="field"><span>Your WhatsApp <em>(optional)</em></span><input name="organizerWhatsapp" type="tel" inputmode="tel" placeholder="+91 98765 43210" autocomplete="tel"></label>
+      <div class="pair">
+        <label class="field"><span>Budget (₹)</span><input name="budgetInr" type="number" min="1" max="100000" value="500" inputmode="numeric"></label>
+        <label class="field"><span>Deliver by</span><input name="deliveryDate" type="date" value="2026-12-25"></label>
+      </div>
+      <label class="field"><span>A note for everyone <em>(optional)</em></span><textarea name="description" maxlength="500" placeholder="Keep it under ₹500, please!"></textarea></label>
+      <p class="msg" id="createMsg" role="status"></p>
+      <button class="btn gold" type="submit">Create the event</button>
+    </form>
+    <details class="enter">
+      <summary>Already started one? Enter your organiser key</summary>
+      <form class="guide" id="enterForm">
+        <label class="field"><span>Event code</span><input name="id" required autocomplete="off" spellcheck="false"></label>
+        <label class="field"><span>Organiser key</span><input name="token" required autocomplete="off" spellcheck="false"></label>
+        <p class="msg" id="enterMsg" role="status"></p>
+        <button class="btn plum" type="submit">Open the event</button>
+      </form>
+    </details>
+  </section>
+
+  <!-- organiser: the list, then the draw -->
+  <section class="view" id="setup" aria-labelledby="setupT" hidden>
+    <div class="guide">
+      <h2 id="setupT">Who's in the tin</h2>
+      <p class="hint" id="setupHint"></p>
+      <form class="add" id="addForm">
+        <label class="vh" for="nm">Name</label>
+        <input id="nm" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Name">
+        <label class="vh" for="wa">WhatsApp number</label>
+        <input id="wa" type="tel" inputmode="tel" autocomplete="off" placeholder="+91 98765 43210" value="+91 ">
+        <button class="btn plum" type="submit">Add</button>
+      </form>
+      <details class="paste">
+        <summary>Paste a whole list instead</summary>
+        <label class="vh" for="bulk">List of names and numbers</label>
+        <textarea id="bulk" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="One per line: Name, WhatsApp number"></textarea>
+        <button class="btn line" id="bulkAdd" type="button">Add these people</button>
+      </details>
+      <p class="msg" id="msg" role="status"></p>
+      <ul class="people" id="people"></ul>
+      <p class="empty" id="empty"></p>
+      <div class="row"><button class="link" id="redraw" type="button" hidden>Draw again</button></div>
+    </div>
+    <div class="tools">
+      <button type="button" id="forget">Forget this event on this device</button>
+    </div>
+  </section>
+
+  <!-- organiser: after finalising, each person's private link -->
+  <section class="view send" id="send" aria-labelledby="sendT" hidden>
+    <div class="guide">
+      <h2 id="sendT">Send everyone their link</h2>
+      <p class="hint" id="sendHint"></p>
+      <ul class="people" id="sendList"></ul>
+      <p class="msg" id="msg2" role="status"></p>
+    </div>
+    <div class="tools">
+      <button type="button" id="forget2">Forget this event on this device</button>
+    </div>
+  </section>
+
+  <!-- a person's own page: their match once finalised, or their gift ideas before then -->
+  <section class="view" id="reveal" aria-labelledby="hiT" hidden>
+    <div class="hello">
+      <h2 id="hiT"></h2>
+      <p id="hiP"></p>
+    </div>
+    <div id="sweetWrap" hidden>
+      <div class="sweet" id="sweet">
+        <span class="slip" id="slip"><small>You're buying a present for</small><strong id="to"></strong></span>
+        <svg viewBox="0 55 340 140" aria-hidden="true">
+          <g class="twist twL"><path d="M96 125L14 62c-6 22-4 44 6 63-10 19-12 41-6 63z" fill="currentColor"/><path d="M96 125L24 80M96 125L18 125M96 125L24 170" stroke="#000" stroke-opacity=".18" stroke-width="2"/></g>
+          <g class="twist twR"><path d="M244 125l82-63c6 22 4 44-6 63 10 19 12 41 6 63z" fill="currentColor"/><path d="M244 125l72-45M244 125h78M244 125l72 45" stroke="#000" stroke-opacity=".18" stroke-width="2"/></g>
+          <g class="half top"><path d="M90 125c0-38 30-62 80-62s80 24 80 62z" fill="currentColor"/><path d="M118 92c26-14 80-14 106 0" stroke="#fff" stroke-opacity=".4" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+          <g class="half bot"><path d="M90 125c0 38 30 62 80 62s80-24 80-62z" fill="currentColor"/><path d="M90 125c0 38 30 62 80 62s80-24 80-62" fill="#000" fill-opacity=".14"/></g>
+        </svg>
+      </div>
+      <p class="unwrap"><button class="btn gold" id="unwrap" type="button" aria-expanded="false" aria-controls="slip">Unwrap it</button></p>
+      <p class="after" id="after" aria-live="polite"></p>
+      <p class="budget" id="budget"></p>
+    </div>
+    <form class="guide prefs" id="prefs" hidden>
+      <h2>Your gift ideas</h2>
+      <p class="hint">Up to three. Your Secret Santa sees these, never your name.</p>
+      <label class="field"><span>Idea 1</span><input name="p0" maxlength="80" placeholder="e.g. Cute stationery" autocomplete="off"></label>
+      <label class="field"><span>Idea 2</span><input name="p1" maxlength="80" placeholder="e.g. Skincare" autocomplete="off"></label>
+      <label class="field"><span>Idea 3 <em>(optional)</em></span><input name="p2" maxlength="80" placeholder="e.g. Books" autocomplete="off"></label>
+      <p class="msg" id="prefsMsg" role="status"></p>
+      <button class="btn gold" id="prefsSave" type="submit">Save my ideas</button>
+    </form>
+    <p class="mine"><a href="/">Run your own Secret Santa</a></p>
+  </section>
+  <p class="again" id="againP"><button type="button" id="again">Visit Santa again</button></p>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="in">
+    <p class="note" id="count" aria-live="polite"></p>
+    <button class="btn gold" id="shake" type="button" disabled></button>
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <h2 id="dlgT"></h2>
+  <p id="dlgP"></p>
+  <p class="keybox" id="dlgKey" hidden></p>
+  <div class="row">
+    <button class="btn gold" id="dlgYes" type="button"></button>
+    <button class="btn line" id="dlgNo" type="button">Cancel</button>
+  </div>
+</dialog>

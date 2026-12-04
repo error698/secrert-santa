@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-04T14:17:52.439Z",
+        "reason": "user chose The Family Sweet Tin direction (deep purple tin ground) in the 2026-12-04 direction round; the plum is the world's tin colour, not a default"
+      }
+    ]
+  }
+}

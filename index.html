@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b0f4c">
+<link rel="icon" href="data:,">
+<title>Secret Santa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+<style>
+:root{
+  --tin:#2b0f4c;--tin-deep:#1c0833;--tin-lift:#3d1a66;
+  --gold:#d9ae35;--gold-deep:#a37c14;
+  --cream:#f7f0e3;--cream-line:#e7dccb;
+  --plum:#2b0f4c;--plum-soft:#6e4f92;
+  --lilac:#d6c6ec;
+  --red:#c7263e;--green:#1f8a5b;
+  --display:Shrikhand,"Cooper Black",Georgia,serif;
+  --text:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;
+  --rim:clamp(6px,1.6vw,12px);
+  color-scheme:dark;accent-color:var(--gold);
+}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--tin-deep);scrollbar-color:var(--gold-deep) var(--tin-deep)}
+body{margin:0;min-height:100dvh;color:var(--cream);font:18px/1.5 var(--text);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overflow-x:clip;
+  background:radial-gradient(120% 70% at 50% 0%,var(--tin-lift),var(--tin) 55%,var(--tin-deep))fixed}
+::selection{background:var(--gold);color:var(--tin)}
+input,textarea{caret-color:var(--plum)}
+h1,h2,p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+svg{display:block}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* the tin: a gold double rim around the whole screen */
+.rim{position:fixed;z-index:6;inset:max(var(--rim),env(safe-area-inset-top)) max(var(--rim),env(safe-area-inset-right)) max(var(--rim),env(safe-area-inset-bottom)) max(var(--rim),env(safe-area-inset-left));
+  border:3px solid var(--gold);border-radius:24px;pointer-events:none;box-shadow:0 0 0 calc(var(--rim) + 40px) var(--tin-deep)}
+.rim::after{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:18px}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.shake .rim,.shake .guide{animation:shake .7s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translate(-2px,1px) rotate(-.3deg)}20%,80%{transform:translate(4px,-1px) rotate(.4deg)}30%,50%,70%{transform:translate(-6px,2px) rotate(-.6deg)}40%,60%{transform:translate(6px,-2px) rotate(.6deg)}}
+
+main{position:relative;z-index:2;max-width:540px;margin:0 auto;padding:calc(max(var(--rim),env(safe-area-inset-top)) + 40px) calc(var(--rim) + 22px) calc(max(var(--rim),env(safe-area-inset-bottom)) + 150px)}
+.title{font:400 clamp(38px,11.5vw,76px)/1 var(--display);color:var(--cream);text-align:center;text-shadow:0 3px 14px rgba(12,2,24,.55);letter-spacing:-.01em}
+.when{margin-top:12px;text-align:center;color:var(--lilac);font-size:17px}
+.view[hidden]{display:none}
+
+/* the lid guide */
+.guide{margin-top:30px;background:var(--cream);color:var(--plum);border-radius:18px;padding:22px 20px 20px;box-shadow:0 18px 40px -18px rgba(8,0,20,.8)}
+.guide h2{font:700 22px/1.2 var(--text)}
+.guide .hint{color:var(--plum-soft);font-size:16px;margin-top:4px}
+.add{display:flex;gap:10px;margin-top:16px}
+.add input{flex:1;height:54px;border:2px solid var(--plum);border-radius:12px;background:#fffaf2;padding:0 14px;font-size:19px;color:var(--plum)}
+.add input::placeholder,.paste textarea::placeholder{color:var(--plum-soft);opacity:1}
+.add input:focus-visible{outline-offset:2px}
+.btn{height:54px;padding:0 20px;border:0;border-radius:12px;font-weight:700;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.plum{background:var(--plum);color:var(--cream)}
+.btn.gold{background:var(--gold);color:var(--tin);box-shadow:0 6px 16px -6px rgba(8,0,20,.7)}
+.btn.line{background:transparent;color:var(--plum);border:2px solid var(--plum)}
+.btn:disabled{cursor:not-allowed}
+.btn.gold:disabled{background:var(--tin-lift);color:var(--lilac);box-shadow:none}
+.btn svg{width:20px;height:20px;flex:none}
+@media (hover:hover){.btn.gold:not(:disabled):hover{background:#e6bd48}.btn.plum:hover{background:var(--tin-lift)}}
+.paste{margin-top:12px}
+.paste summary{cursor:pointer;color:var(--plum-soft);font-size:16px;min-height:40px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+.paste textarea{display:block;width:100%;min-height:120px;margin:6px 0 10px;padding:12px 14px;border:2px solid var(--cream-line);border-radius:12px;background:#fffaf2;color:var(--plum);font-size:17px}
+.msg{min-height:24px;margin-top:10px;font-size:16px;color:var(--plum-soft)}
+.msg.err{color:var(--red);font-weight:700}
+.msg:empty{min-height:0;margin:0}
+
+.people{list-style:none;padding:0;margin:14px 0 0}
+.people li{display:flex;align-items:center;gap:14px;min-height:60px;border-top:1px solid var(--cream-line);padding:6px 0}
+.people .nm{flex:1;font-weight:700;font-size:21px;overflow-wrap:break-word;hyphens:auto;line-height:1.2}
+.people .rm{width:48px;height:48px;border:0;background:none;color:var(--plum-soft);border-radius:10px;display:grid;place-items:center;flex:none}
+.people .rm svg{width:20px;height:20px}
+@media (hover:hover){.people .rm:hover{color:var(--red);background:#f1e6d4}}
+.empty{margin-top:14px;color:var(--plum-soft);font-size:16px}
+.slots{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:16px}
+.slots svg{width:44px;height:24px;color:var(--c)}
+
+/* a foil swatch: a tiny wrapped sweet */
+.foil{width:44px;height:24px;flex:none;color:var(--c)}
+.wiggle .foil{animation:wig .6s ease-in-out}
+@keyframes wig{25%{transform:rotate(-14deg)}75%{transform:rotate(12deg)}}
+
+/* sticky action bar */
+.bar{position:fixed;z-index:4;left:calc(max(var(--rim),env(safe-area-inset-left)) + 2px);right:calc(max(var(--rim),env(safe-area-inset-right)) + 2px);bottom:calc(max(var(--rim),env(safe-area-inset-bottom)) + 2px);
+  padding:10px 20px 20px;background:var(--tin-deep);border-radius:0 0 22px 22px;border-top:1px solid var(--tin-lift)}
+.bar .in{max-width:496px;margin:0 auto}
+.bar .btn{width:100%;height:62px;font-size:20px;border-radius:14px}
+.bar .note{text-align:center;color:var(--lilac);font-size:16px;margin-bottom:8px}
+.bar .note:empty{display:none}
+
+/* send list */
+.send .people li{flex-wrap:wrap;transition:background .4s}
+.send .people li.done{--ink:var(--cream);background:color-mix(in oklch,var(--c) 74%,#000);color:var(--ink);margin:4px -12px;padding:8px 12px;border-radius:12px;border-top-color:transparent}
+.send .people li.done.light{--ink:var(--plum);background:var(--c)}
+.send .people li.done+li{border-top-color:transparent}
+.done .foil{background:var(--cream);border-radius:10px;padding:2px 3px;width:50px;height:30px}
+.done .state,.done .state svg{color:var(--ink)}
+.done .btn.line{color:var(--ink);border-color:var(--ink)}
+.done :focus-visible{outline-color:var(--ink)}
+.state{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:15px;color:var(--plum-soft);font-weight:400}
+.state svg{width:16px;height:16px;color:var(--green)}
+.who{flex:1 1 0;min-width:min-content;display:flex;flex-direction:column}
+.send .people li .btn{margin-left:auto}
+.send .btn{height:48px;padding:0 16px;font-size:17px}
+.offline{margin-top:16px;padding:14px 16px;border-radius:12px;background:#f3e3bd;color:#5a3f05;font-size:16px}
+.tools{margin-top:26px;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center}
+.tools button{min-height:44px;background:none;border:0;color:var(--lilac);text-decoration:underline;text-underline-offset:5px;font-size:16px;padding:0 4px}
+@media (hover:hover){.tools button:hover{color:var(--cream)}}
+.again{text-align:center;margin-top:28px}
+.again button{min-height:44px;background:none;border:0;color:var(--lilac);text-decoration:underline;text-underline-offset:5px;font-size:16px}
+@media (hover:hover){.again button:hover{color:var(--cream)}}
+body.intro .again{display:none}
+.all{margin-top:16px;background:var(--tin-deep);border:1px solid var(--tin-lift);border-radius:14px;padding:16px 18px}
+.all ol{margin:8px 0 0;padding-left:24px}.all li{padding:3px 0}
+
+/* recipient: the sweet */
+.hello{margin-top:26px;text-align:center}
+.hello h2{font:400 clamp(34px,10vw,46px)/1.05 var(--display);color:var(--cream)}
+.hello p{margin-top:12px;color:var(--lilac);font-size:19px;max-width:30ch;margin-inline:auto}
+.sweet{position:relative;display:block;width:min(100%,340px);height:170px;margin:28px auto 0;cursor:pointer;transition:height .9s cubic-bezier(.2,.8,.2,1);background:none;border:0;padding:0;border-radius:24px;color:var(--c)}
+.sweet svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:1}
+.sweet .half,.sweet .twist{transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .6s;transform-box:fill-box}
+.sweet .twL{transform-origin:right center}.sweet .twR{transform-origin:left center}
+.open .sweet{height:min(380px,46dvh)}
+.open .sweet .top{transform:translateY(-118px) rotate(-7deg)}
+.open .sweet .bot{transform:translateY(122px) rotate(5deg)}
+.sweet .twist{transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .45s .4s}
+.open .sweet .twL{transform:translateX(-26px) rotate(-40deg) scale(1.15,.45);opacity:0}
+.open .sweet .twR{transform:translateX(26px) rotate(40deg) scale(1.15,.45);opacity:0}
+.slip{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%) scale(.8);opacity:0;z-index:0;border:9px solid transparent;background:linear-gradient(var(--cream),var(--cream)) padding-box,repeating-linear-gradient(115deg,var(--c) 0 9px,color-mix(in oklch,var(--c) 62%,#fff) 9px 12px,var(--c) 12px 19px) border-box;color:var(--plum);border-radius:14px;padding:14px 12px;text-align:center;
+  transition:transform .9s cubic-bezier(.2,.8,.2,1) .1s,opacity .5s .15s;box-shadow:0 12px 30px -12px rgba(8,0,20,.8)}
+.open .slip{transform:translateY(-50%) scale(1);opacity:1;z-index:2}
+.slip small{display:block;font-size:16px;color:var(--plum-soft)}
+.slip strong{display:block;font:400 var(--fs,40px)/1.12 var(--display);margin-top:6px;overflow-wrap:break-word;hyphens:auto;color:var(--plum)}
+.unwrap{text-align:center;margin-top:22px}
+.unwrap .btn{min-width:220px;height:58px;font-size:19px}
+.after{margin-top:14px;text-align:center;color:var(--lilac);min-height:28px}
+.mine{margin-top:40px;text-align:center}
+.mine a{color:var(--lilac);text-underline-offset:5px;font-size:16px}
+
+.guide :focus-visible,dialog :focus-visible{outline-color:var(--plum)}
+.guide .done :focus-visible{outline-color:var(--ink)}
+dialog{border:0;border-radius:18px;padding:24px;max-width:420px;width:calc(100% - 32px);background:var(--cream);color:var(--plum);box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(16,3,30,.7)}
+dialog h2{font:400 30px/1.1 var(--display);color:var(--plum)}
+dialog p{margin-top:10px;color:var(--plum-soft);font-size:17px}
+dialog .row{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+dialog .btn{width:100%}
+
+@media (min-width:700px){main{padding-top:calc(var(--rim) + 64px);max-width:720px}.title{white-space:nowrap}.guide{padding:30px 34px 28px}}
+@media (max-width:420px){.send .people li{gap:10px}.send .btn{padding:0 12px}.send .foil{width:38px}.done .foil{width:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- intro: Santa's cottage, then through the gate ---------- */
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0f0424}
+.scene svg{display:block;width:100%;height:100%}
+.zoom{position:absolute;inset:0;transform-origin:50% 80%;will-change:transform}
+.zoom.go{transition:transform 2s cubic-bezier(.65,0,.25,1)}
+body:not(.intro) .scene{display:none}
+body.intro{overflow:hidden}
+body.intro main,body.intro .bar{display:none}
+.tw{animation:tw 3.5s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.smoke circle{transform-box:fill-box;transform-origin:center;animation:smoke 6s linear infinite;opacity:0}
+@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.5}100%{transform:translate(40px,-150px) scale(2.4);opacity:0}}
+.steam path{animation:steam 2.6s ease-in-out infinite;opacity:0;transform-box:fill-box}
+.steam path:nth-child(2){animation-delay:.9s}.steam path:nth-child(3){animation-delay:1.7s}
+@keyframes steam{0%{transform:translateY(4px);opacity:0}30%{opacity:.85}100%{transform:translateY(-16px);opacity:0}}
+.glow{animation:flick 4s ease-in-out infinite}
+@keyframes flick{50%{opacity:.8}}
+.leaf{transform-box:fill-box;transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#gL{transform-origin:left center}#gR{transform-origin:right center}
+.open #gL{transform:scaleX(.12) skewY(-14deg)}.open #gR{transform:scaleX(.12) skewY(14deg)}
+
+.introUI{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;color:var(--cream);
+  padding:calc(max(var(--rim),env(safe-area-inset-top)) + 7vh) calc(var(--rim) + 24px) calc(max(var(--rim),env(safe-area-inset-bottom)) + 26px)}
+.introUI[hidden]{display:none}
+.introUI .big{font:400 clamp(44px,12vw,104px)/1 var(--display);text-shadow:0 3px 24px rgba(10,2,24,.6);transition:opacity .5s}
+.introUI .sub{margin-top:10px;color:var(--lilac);font-size:18px;text-shadow:0 1px 10px rgba(10,2,24,.7);transition:opacity .5s}
+.zooming .introUI .big,.zooming .introUI .sub,.zooming .skip{opacity:0}
+.skip{min-height:44px;background:none;border:0;color:var(--plum);font-weight:700;text-decoration:underline;text-underline-offset:4px;font-size:16px;transition:opacity .4s}
+.flash{position:fixed;inset:0;z-index:6;background:radial-gradient(circle at 50% 55%,#fffaf0,#ffe3a8 55%,#f0c062);opacity:0;pointer-events:none;transition:opacity .45s ease-in}
+.flash.on{opacity:1}.flash.off{transition:opacity .9s ease-out}
+@media (min-aspect-ratio:1/1){
+  .introUI{align-items:flex-start;text-align:left;padding-left:calc(var(--rim) + 6vw)}
+  .introUI .big{font-size:clamp(48px,7vw,104px)}
+  .skip{padding:0}
+}
+
+/* ---- forms, lists and actions for the organiser and participant pages ---- */
+.field{display:block;margin-top:16px}
+.field>span{display:block;font-weight:700;font-size:15px;color:var(--plum)}
+.field em{font-style:normal;font-weight:400;color:var(--plum-soft)}
+.field input,.field textarea{display:block;width:100%;margin-top:6px;min-height:50px;padding:0 14px;border:2px solid var(--plum);border-radius:12px;background:#fffaf2;color:var(--plum);font-size:17px}
+.field textarea{min-height:90px;padding:12px 14px}
+.field input:disabled{opacity:.6}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form.guide .btn.gold,form.guide .btn.plum{margin-top:20px;width:100%;height:56px}
+form.guide .msg{margin-top:12px}
+.add{flex-wrap:wrap}
+.add #nm{flex:1 1 100%}
+.add #wa{flex:1 1 60%}
+.add .btn{flex:1 1 30%}
+.enter{margin-top:22px}
+.enter summary{cursor:pointer;color:var(--lilac);text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center;font-size:16px}
+.enter .guide{margin-top:14px}
+.people .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-left:auto}
+.people .acts .btn{min-height:40px;height:40px;padding:0 12px;font-size:15px}
+.people a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.people .link.small{min-height:40px;padding:0 6px}
+.people li.editing{flex-wrap:wrap}
+.people .edit{display:flex;flex-wrap:wrap;gap:8px;width:100%;align-items:center}
+.people .edit input{flex:1 1 160px;min-height:44px;padding:0 10px;border:2px solid var(--plum);border-radius:10px;background:#fffaf2;color:var(--plum);font-size:16px}
+.people .edit .btn{min-height:44px}
+.keybox{margin-top:12px;font:15px/1.4 ui-monospace,Consolas,monospace;word-break:break-all;background:#fffaf2;border:1px dashed var(--plum-soft);border-radius:10px;padding:12px;color:var(--plum)}
+.budget{margin-top:18px;text-align:center;color:var(--lilac);font-size:16px}
+.prefs{margin-top:28px}
+.bar .btn:disabled{opacity:.5}
+@media (max-width:560px){.people .acts{width:100%;margin-left:0;justify-content:stretch}.people .acts .btn{flex:1 1 30%;justify-content:center;padding:0 8px}}
+
+/* ---- the workshop: warm interior, gingerbread guide, name chits in the tin ---- */
+.workshop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#22100a}
+.workshop svg{display:block;width:100%;height:100%}
+.workshop::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(18,6,19,.1),rgba(12,4,14,.8) 78%)}
+body.intro .workshop,body.participant .workshop{display:none}
+body:not(.intro) .workshop{animation:warmIn 1.6s ease-out both}
+@keyframes warmIn{from{opacity:0}to{opacity:1}}
+.fire{animation:flicker 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes flicker{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.04,.97)}}
+body.participant .guide-row{display:none}
+.guide-row{display:flex;gap:14px;align-items:flex-end;margin:0 0 22px}
+.gingerbread{width:104px;height:auto;flex:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.gingerbread .arm{transform-box:fill-box;transform-origin:0% 100%;animation:wave 3.4s ease-in-out infinite}
+@keyframes wave{0%,68%,100%{transform:rotate(0)}76%{transform:rotate(-18deg)}84%{transform:rotate(4deg)}92%{transform:rotate(-12deg)}}
+.gingerbread.cheer{animation:cheer .8s ease-out 2}
+@keyframes cheer{0%,100%{transform:translateY(0)}40%{transform:translateY(-18px) rotate(-3deg)}70%{transform:translateY(0) rotate(2deg)}}
+.bubble{position:relative;background:var(--cream);color:var(--plum);border-radius:16px;padding:14px 16px;font-size:17px;line-height:1.45;box-shadow:0 14px 30px -14px rgba(0,0,0,.75);max-width:46ch}
+.bubble::before{content:"";position:absolute;left:-9px;bottom:22px;border:9px solid transparent;border-right:9px solid var(--cream);border-left:0}
+.bubble p{margin:0}
+.bubble .btn{margin-top:12px;min-height:50px;padding:0 24px}
+.box-area{margin:44px auto 0;max-width:340px;text-align:center}
+.tinbox{position:relative;width:min(280px,80%);margin:0 auto}
+.tinbox svg{display:block;width:100%;height:auto;overflow:visible}
+.tinbox .lid{transform-box:fill-box;transform-origin:0% 100%;transform:rotate(-16deg);transition:transform 1s cubic-bezier(.3,.8,.3,1)}
+.tinbox.ready .lid{transform:rotate(-7deg)}
+.tinbox.closed .lid{transform:rotate(0)}
+.tinbox .seal{transform-box:fill-box;transform-origin:50% 50%;opacity:0;transform:scale(2.2) rotate(-30deg);transition:opacity .4s,transform .7s cubic-bezier(.2,.9,.3,1.2)}
+.tinbox.ready .seal{opacity:1;transform:scale(1) rotate(-10deg);transition-delay:.9s}
+.tinbox.closed .chits{opacity:0;transition:opacity .3s}
+.tinbox.shaking{animation:boxShake .42s linear infinite}
+.tinbox.shaking::after{content:"";position:absolute;inset:-28%;border-radius:50%;background:radial-gradient(circle,rgba(255,210,122,.5),rgba(255,210,122,0) 62%);pointer-events:none;animation:glow .9s ease-in-out infinite alternate}
+@keyframes boxShake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-4px,1px) rotate(-1.5deg)}75%{transform:translate(4px,-1px) rotate(1.5deg)}}
+@keyframes glow{from{opacity:.4}to{opacity:1}}
+.chits{position:absolute;left:12%;right:12%;top:-10%;height:62%;display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;align-content:flex-end;align-items:flex-end;pointer-events:none}
+.chit{position:relative;display:inline-block;padding:5px 12px 6px;background:#fffdf6;color:var(--plum);font-size:13px;font-weight:700;line-height:1.2;border-radius:2px;box-shadow:0 5px 9px -5px rgba(0,0,0,.7);transform:rotate(var(--r,0deg));white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.chit::after{content:"";position:absolute;right:0;bottom:0;border-style:solid;border-width:0 0 10px 10px;border-color:transparent transparent #e7dccb transparent}
+.chit.drop{animation:chitDrop .9s cubic-bezier(.3,.7,.3,1) both}
+@keyframes chitDrop{from{opacity:0;transform:translateY(-110px) rotate(var(--r,0deg)) scale(1.15)}60%{opacity:1}to{opacity:1;transform:translateY(0) rotate(var(--r,0deg))}}
+.chit.more{background:none;box-shadow:none;color:var(--lilac);font-weight:600}
+.chit.more::after{display:none}
+.banner{margin:18px 0 0;font:400 clamp(20px,4vw,28px)/1.15 var(--display);color:var(--gold);text-transform:uppercase;letter-spacing:.02em;text-shadow:0 2px 12px rgba(0,0,0,.6);opacity:0;transition:opacity .6s 1s}
+.tinbox.ready ~ .banner{opacity:1}
+@media (max-width:560px){.guide-row{align-items:flex-end}.gingerbread{width:84px}.bubble{font-size:16px}}
+</style>
+</head>
+<body class="intro">
+<!-- intro: Santa's cottage on a snowy night (inline SVG, nothing to download) -->
+<div class="scene" id="scene" aria-hidden="true">
+  <div class="zoom" id="zoom">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" id="sceneSvg">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f0424"/><stop offset=".45" stop-color="#2b0f4c"/><stop offset=".72" stop-color="#4b2a7a"/><stop offset="1" stop-color="#6c4f9a"/></linearGradient>
+      <radialGradient id="moonGlow"><stop offset="0" stop-color="#fff5d6" stop-opacity=".4"/><stop offset="1" stop-color="#fff5d6" stop-opacity="0"/></radialGradient>
+      <radialGradient id="warm"><stop offset="0" stop-color="#ffc56b" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+      <linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset="1" stop-color="#ffb04a"/></linearGradient>
+      <pattern id="planks" width="40" height="22" patternUnits="userSpaceOnUse"><rect width="40" height="22" fill="#8a2c22"/><rect y="20" width="40" height="2" fill="#6a2018"/></pattern>
+      <linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3b7de"/><stop offset="1" stop-color="#ece6f5"/></linearGradient>
+<filter id="inkWobble" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#sky)"/>
+    <g id="stars"></g>
+    <circle cx="1150" cy="120" r="150" fill="url(#moonGlow)"/>
+    <circle cx="1150" cy="120" r="44" fill="#f6eed6"/>
+    <circle cx="1136" cy="110" r="8" fill="#e6dcbf"/><circle cx="1164" cy="136" r="5" fill="#e6dcbf"/>
+    <path d="M0 610 Q220 520 460 565 T900 545 T1300 560 T1600 520 V720 H0Z" fill="#8a77b3"/>
+    <g id="farTrees"></g>
+    <path d="M0 665 Q400 605 800 640 T1600 620 V1000 H0Z" fill="url(#field)"/>
+    <ellipse cx="800" cy="722" rx="250" ry="16" fill="#d6cdea"/>
+    <rect x="898" y="318" width="46" height="120" fill="#5b2620"/>
+    <rect x="893" y="308" width="56" height="16" rx="7" fill="#f3eff9"/>
+    <g class="smoke" fill="#d9d0ea"><circle cx="921" cy="300" r="12"/><circle cx="921" cy="300" r="12" style="animation-delay:2s"/><circle cx="921" cy="300" r="12" style="animation-delay:4s"/></g>
+    <rect x="620" y="470" width="360" height="252" fill="url(#planks)"/>
+    <rect x="620" y="470" width="360" height="22" fill="#000" opacity=".28"/>
+    <polygon points="566,488 800,296 1034,488" fill="#24122f"/>
+    <path d="M572 480 L800 290 L1028 480 Q1010 492 990 484 Q970 496 948 486 Q930 470 800 330 Q670 470 652 486 Q630 496 610 484 Q590 492 572 480Z" fill="#f3eff9"/>
+    <g id="icicles" fill="#e2dcf2"></g>
+    <circle cx="800" cy="405" r="60" fill="url(#warm)" class="glow"/>
+    <circle cx="800" cy="405" r="22" fill="url(#win)" stroke="#f2e8d8" stroke-width="5"/>
+    <path d="M800 383V427M778 405H822" stroke="#5a1f18" stroke-width="4"/>
+    <circle cx="695" cy="585" r="90" fill="url(#warm)" class="glow"/>
+    <circle cx="905" cy="585" r="90" fill="url(#warm)" class="glow" style="animation-delay:1.3s"/>
+    <rect x="655" y="545" width="80" height="80" fill="url(#win)" stroke="#f2e8d8" stroke-width="6"/>
+    <rect x="865" y="545" width="80" height="80" fill="url(#win)" stroke="#f2e8d8" stroke-width="6"/>
+    <path d="M695 545V625M655 585H735M905 545V625M865 585H945" stroke="#5a1f18" stroke-width="5"/>
+    <rect x="646" y="625" width="98" height="10" rx="5" fill="#f3eff9"/><rect x="856" y="625" width="98" height="10" rx="5" fill="#f3eff9"/>
+    <circle cx="800" cy="690" r="70" fill="url(#warm)" class="glow" style="animation-delay:.6s"/>
+    <path d="M770 722V640A30 30 0 0 1 830 640V722Z" fill="#1f4d3a" stroke="#f2e8d8" stroke-width="5"/>
+    <circle cx="800" cy="652" r="13" fill="none" stroke="#2f6b42" stroke-width="7"/>
+    <circle cx="793" cy="641" r="2" fill="#d9302a"/><circle cx="809" cy="660" r="2" fill="#d9302a"/><circle cx="795" cy="663" r="2" fill="#d9302a"/>
+    <circle cx="820" cy="690" r="3" fill="#d9ae35"/>
+    <rect x="752" y="718" width="96" height="10" rx="3" fill="#f3eff9"/>
+    <rect x="846" y="640" width="12" height="18" rx="2" fill="#ffd27a" stroke="#24122f" stroke-width="2"/>
+    <circle cx="852" cy="649" r="30" fill="url(#warm)" class="glow"/>
+    <g id="nearTrees"></g>
+    <path d="M770 726H830L885 852H715Z" fill="#ebe5f4"/>
+    <path d="M790 726H810L830 852H770Z" fill="#ffe6b0" opacity=".25"/>
+    <g id="fence"></g>
+    <g id="gate">
+      <rect x="718" y="722" width="22" height="130" fill="#eadfcc"/><rect x="860" y="722" width="22" height="130" fill="#eadfcc"/>
+      <rect x="714" y="714" width="30" height="12" rx="6" fill="#f8f5fc"/><rect x="856" y="714" width="30" height="12" rx="6" fill="#f8f5fc"/>
+      <path d="M729 722 Q800 652 871 722" fill="none" stroke="#eadfcc" stroke-width="10"/>
+      <path d="M727 716 Q800 646 873 716" fill="none" stroke="#f8f5fc" stroke-width="5" stroke-linecap="round"/>
+      <rect x="758" y="676" width="84" height="22" rx="3" fill="#8a2c22" stroke="#eadfcc" stroke-width="2"/>
+      <text x="800" y="692" text-anchor="middle" font-family="Atkinson Hyperlegible Next,sans-serif" font-weight="700" font-size="10" textLength="66" lengthAdjust="spacingAndGlyphs" fill="#f7f0e3">NORTH POLE</text>
+      <rect x="756" y="672" width="88" height="6" rx="3" fill="#f8f5fc"/>
+      <circle cx="729" cy="706" r="22" fill="url(#warm)" class="glow"/><circle cx="871" cy="706" r="22" fill="url(#warm)" class="glow"/>
+      <g class="leaf" id="gL"></g><g class="leaf" id="gR"></g>
+    </g>
+    <path d="M0 860 Q260 822 560 852 T1100 846 T1600 840 V1000 H0Z" fill="#ece6f5"/>
+    <path d="M0 880 Q300 850 620 878 T1200 870 T1600 868 V1000 H0Z" fill="#f6f2fb"/>
+
+    <!-- Santa on his bench, sipping cocoa. Hand-inked: a wobble filter and ink outlines so it reads as drawn, not generated -->
+    <ellipse cx="700" cy="742" rx="108" ry="10" fill="#2a1a40" opacity=".4"/>
+    <g transform="translate(700 690) scale(.82)" filter="url(#inkWobble)" stroke="#2a1420" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- bench: back rail, posts, seat with a little snow -->
+      <path d="M-84 -46 Q0 -52 84 -46 L84 -34 Q0 -40 -84 -34Z" fill="#6b4226"/>
+      <path d="M-76 -46 L-64 -46 L-62 50 L-74 50Z" fill="#5a3620"/>
+      <path d="M64 -46 L76 -46 L74 50 L62 50Z" fill="#5a3620"/>
+      <path d="M-86 0 Q0 -5 86 0 L86 13 Q0 17 -86 13Z" fill="#7a4c2c"/>
+      <path d="M-82 -3 Q-40 -10 0 -4 T82 -3" stroke="#f8f5fc" stroke-width="4" fill="none"/>
+      <!-- legs and boots -->
+      <path d="M-34 -6 Q-42 14 -38 30 L-14 30 Q-14 10 -10 -6Z" fill="#c7263e"/>
+      <path d="M8 -6 Q12 12 12 30 L36 30 Q40 12 30 -6Z" fill="#c7263e"/>
+      <path d="M-42 27 Q-42 43 -28 44 L-12 44 Q-10 30 -14 27Z" fill="#1d1020"/>
+      <path d="M10 27 Q10 44 24 44 L42 44 Q44 36 38 27Z" fill="#1d1020"/>
+      <!-- coat, fur trim, belt and buckle -->
+      <path d="M-34 -60 Q-4 -72 26 -60 Q46 -40 42 -8 Q40 2 24 3 L-30 3 Q-44 -22 -34 -60Z" fill="#c7263e"/>
+      <path d="M-31 1 Q-6 9 24 1 L26 7 Q-4 15 -32 7Z" fill="#f8f5fc"/>
+      <path d="M-30 -22 Q4 -17 38 -24 L39 -12 Q4 -6 -31 -10Z" fill="#1d1020"/>
+      <rect x="-3" y="-25" width="13" height="13" rx="2" fill="none" stroke="#d9ae35" stroke-width="2.6" transform="rotate(-4 3 -18)"/>
+      <!-- left arm resting on his knee -->
+      <path d="M-30 -54 Q-50 -30 -36 -8" stroke="#c7263e" stroke-width="14" fill="none"/>
+      <circle cx="-36" cy="-6" r="7" fill="#e9b38e"/>
+      <!-- head: ears, face, hat -->
+      <circle cx="-15" cy="-88" r="4.5" fill="#e9b38e"/>
+      <circle cx="17" cy="-88" r="4.5" fill="#e9b38e"/>
+      <path d="M-17 -92 Q-19 -112 2 -113 Q20 -111 18 -92 Q19 -74 4 -69 Q-14 -69 -17 -82Z" fill="#f0bd98"/>
+      <path d="M-20 -99 Q-24 -132 6 -136 Q32 -134 48 -118 Q34 -117 30 -102 Q4 -106 -20 -99Z" fill="#c7263e"/>
+      <path d="M-24 -100 Q4 -108 32 -101 Q33 -92 31 -89 Q4 -96 -23 -91 Q-25 -96 -24 -100Z" fill="#f8f5fc"/>
+      <circle cx="49" cy="-118" r="7.5" fill="#f8f5fc"/>
+      <!-- eyes, brows, nose -->
+      <circle cx="-6" cy="-91" r="1.9" fill="#2a1420" stroke="none"/>
+      <circle cx="8" cy="-91" r="1.9" fill="#2a1420" stroke="none"/>
+      <path d="M-11 -97 Q-6 -100 -2 -97" stroke="#f8f5fc" stroke-width="2.4" fill="none"/>
+      <path d="M4 -97 Q9 -100 14 -97" stroke="#f8f5fc" stroke-width="2.4" fill="none"/>
+      <path d="M1 -88 Q5 -84 2 -81 Q-1 -80 -1 -82" fill="#e79a86" stroke-width="1.2"/>
+      <!-- beard, moustache, cheeks drawn over the face -->
+      <path d="M-19 -90 Q-24 -70 -12 -62 Q0 -56 11 -62 Q24 -70 19 -90 Q16 -76 6 -74 Q2 -72 -2 -74 Q-13 -76 -19 -90Z" fill="#f8f5fc"/>
+      <path d="M-7 -79 Q-2 -75 0 -79 Q2 -75 7 -79 Q3 -77 0 -78 Q-3 -77 -7 -79Z" fill="#f8f5fc" stroke-width="1"/>
+      <circle cx="-10" cy="-83" r="3.6" fill="#ec8f85" stroke="none" opacity=".6"/>
+      <circle cx="13" cy="-83" r="3.6" fill="#ec8f85" stroke="none" opacity=".6"/>
+      <!-- right arm: its elbow and hand move from the knee up to the mug and back -->
+      <path d="M30 -54 Q46 -40 42 -24" stroke="#c7263e" stroke-width="14" fill="none">
+        <animate attributeName="d" dur="5.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.35;.5;.72;.86;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1"
+          values="M30 -54 Q46 -40 42 -24;M30 -54 Q46 -40 42 -24;M30 -54 Q42 -66 32 -70;M30 -54 Q42 -66 32 -70;M30 -54 Q46 -40 42 -24;M30 -54 Q46 -40 42 -24"/>
+      </path>
+      <g>
+        <animateTransform attributeName="transform" type="translate" dur="5.5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.35;.5;.72;.86;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1"
+          values="0 0;0 0;-10 -46;-10 -46;0 0;0 0"/>
+        <g transform="translate(42 -24)">
+          <g class="steam" stroke="#f8f5fc" stroke-width="2" fill="none" opacity=".9"><path d="M16 -14q-3-4 0-8t0-8"/><path d="M23 -14q-3-4 0-8t0-8"/></g>
+          <path d="M10 -5 Q19 -5 19 3 Q19 9 10 8" stroke="#f7f0e3" stroke-width="3" fill="none"/>
+          <rect x="-10" y="-10" width="20" height="21" rx="3" fill="#f7f0e3"/>
+          <rect x="-10" y="-10" width="20" height="5" fill="#6b3a22"/>
+          <circle cx="-6" cy="6" r="5" fill="#e9b38e"/>
+        </g>
+      </g>
+    </g>
+  </svg>
+  </div>
+</div>
+<!-- Santa's workshop: the warm interior behind the organiser's pages. Drawn in SVG, nothing to download. -->
+<div class="workshop" id="workshop" aria-hidden="true">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="wallW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1e13"/><stop offset="1" stop-color="#22100a"/></linearGradient>
+      <linearGradient id="nightW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120830"/><stop offset="1" stop-color="#2b1753"/></linearGradient>
+      <radialGradient id="fireGlow"><stop offset="0" stop-color="#ffc56b" stop-opacity=".75"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+      <pattern id="panels" width="140" height="260" patternUnits="userSpaceOnUse"><rect width="140" height="260" fill="#3b1e13"/><rect x="6" y="0" width="128" height="260" fill="#472616"/><rect width="4" height="260" fill="#22100a"/></pattern>
+      <pattern id="planks" width="200" height="60" patternUnits="userSpaceOnUse"><rect width="200" height="60" fill="#2c160d"/><rect y="58" width="200" height="2" fill="#1a0c06"/><rect x="60" width="2" height="58" fill="#1a0c06"/></pattern>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#wallW)"/>
+    <rect width="1600" height="1000" fill="url(#panels)" opacity=".45"/>
+    <rect y="760" width="1600" height="240" fill="url(#planks)"/>
+    <!-- window with snow falling outside -->
+    <rect x="1000" y="150" width="320" height="300" fill="url(#nightW)" stroke="#6b3a24" stroke-width="18"/>
+    <path d="M1160 150V450M1000 300H1320" stroke="#6b3a24" stroke-width="12"/>
+    <g fill="#fffaf2" opacity=".85"><circle cx="1040" cy="200" r="3"/><circle cx="1090" cy="260" r="2"/><circle cx="1210" cy="220" r="3"/><circle cx="1260" cy="380" r="2.5"/><circle cx="1050" cy="410" r="2"/><circle cx="1290" cy="200" r="2"/></g>
+    <!-- fireplace on the left -->
+    <rect x="90" y="410" width="380" height="350" fill="#5a2f20"/>
+    <g stroke="#3f2015" stroke-width="3" opacity=".7"><path d="M90 450H470M90 490H470M90 530H470M90 570H470M90 610H470M90 650H470M90 690H470M90 730H470"/><path d="M160 410V450M240 450V490M320 410V450M400 450V490M280 490V530M200 530V570M360 530V570M140 570V610M300 570V610M420 570V610"/></g>
+    <rect x="70" y="370" width="420" height="48" rx="4" fill="#6b3a24"/>
+    <rect x="170" y="520" width="200" height="240" rx="6" fill="#120603"/>
+    <circle cx="270" cy="700" r="300" fill="url(#fireGlow)" opacity=".55"/>
+    <g class="fire"><path d="M212 720C200 680 228 660 232 620C246 646 252 634 250 600C272 630 286 650 282 690C300 676 310 690 306 720Z" fill="#ff8a3d"/><path d="M242 720C236 696 256 684 258 660C270 684 276 690 274 720Z" fill="#ffd27a"/></g>
+    <!-- stockings on the mantel -->
+    <path d="M150 370V320H180V350C200 360 200 372 190 370Z" fill="#c7263e"/>
+    <rect x="150" y="312" width="30" height="10" rx="3" fill="#fffaf2"/>
+    <path d="M330 370V318H360V350C380 362 380 372 370 370Z" fill="#1f8a5b"/>
+    <rect x="330" y="310" width="30" height="10" rx="3" fill="#fffaf2"/>
+    <!-- Christmas tree on the right -->
+    <rect x="1236" y="700" width="30" height="60" fill="#3b1e13"/>
+    <polygon points="1251,640 1130,470 1372,470" fill="#1d4a36"/>
+    <polygon points="1251,540 1110,330 1392,330" fill="#1d4a36"/>
+    <polygon points="1251,430 1150,250 1352,250" fill="#22573f"/>
+    <polygon points="1251,215 1200,140 1302,140" fill="#22573f"/>
+    <path d="M1251 130l8 16 17 2-12 12 3 17-16-8-16 8 3-17-12-12 17-2z" fill="#d9ae35"/>
+    <g><circle cx="1200" cy="420" r="9" fill="#c7263e"/><circle cx="1290" cy="380" r="9" fill="#d9ae35"/><circle cx="1232" cy="300" r="8" fill="#2f6fd6"/><circle cx="1280" cy="520" r="9" fill="#c7263e"/><circle cx="1180" cy="520" r="8" fill="#d9ae35"/><circle cx="1240" cy="580" r="9" fill="#2f6fd6"/><circle cx="1330" cy="500" r="8" fill="#c7263e"/></g>
+    <g fill="#ffd27a"><circle cx="1160" cy="470" r="3"/><circle cx="1220" cy="440" r="3"/><circle cx="1270" cy="470" r="3"/><circle cx="1200" cy="360" r="3"/><circle cx="1300" cy="410" r="3"/><circle cx="1250" cy="330" r="3"/></g>
+    <!-- gifts in the corner -->
+    <rect x="1330" y="850" width="210" height="110" fill="#c7263e"/><rect x="1418" y="850" width="22" height="110" fill="#d9ae35"/><rect x="1330" y="900" width="210" height="18" fill="#d9ae35"/>
+    <rect x="1200" y="880" width="120" height="80" fill="#2f6fd6"/><rect x="1252" y="880" width="16" height="80" fill="#fffaf2"/>
+    <rect x="1280" y="800" width="80" height="60" fill="#1f8a5b"/><rect x="1312" y="800" width="14" height="60" fill="#d9ae35"/>
+    <!-- a shade over the middle so the page stays readable -->
+    <rect width="1600" height="1000" fill="#120613" opacity=".2"/>
+  </svg>
+</div>
+
+<div class="introUI" id="introUI">
+  <div><p class="big">Secret Santa</p><p class="sub" id="introSub">Christmas at the North Pole</p></div>
+  <button class="skip" id="skipIntro" type="button">Skip the intro</button>
+</div>
+<div class="flash" id="flash"></div>
+<div class="rim" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-foil-o" viewBox="0 0 44 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.5" stroke-linejoin="round"><path d="M2.8 4.2l10.2 5.6v4.4L2.8 19.8l2.6-7.8z"/><path d="M41.2 4.2L31 9.8v4.4l10.2 5.6-2.6-7.8z"/><rect x="11.8" y="4.8" width="20.4" height="14.4" rx="7.2"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-shake" viewBox="0 0 24 24"><path d="M8 4l-3 3 3 3M16 14l3 3-3 3M5 7h9a5 5 0 015 5M19 17h-9a5 5 0 01-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-foil" viewBox="0 0 44 24"><path d="M2 3l11 6v6L2 21l3-9z" fill="currentColor"/><path d="M42 3L31 9v6l11 6-3-9z" fill="currentColor"/><rect x="11" y="4" width="22" height="16" rx="8" fill="currentColor"/><path d="M15 8.5c3-1.6 10-1.6 14 0" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M5 7l6 4M5 17l6-4M39 7l-6 4M39 17l-6-4" stroke="#000" stroke-opacity=".2" stroke-width="1.2"/></symbol>
+</svg>
+
+<main>
+  <h1 class="title">Secret Santa</h1>
+  <p class="when" id="when"></p>
+  <div class="guide-row" id="guideRow">
+    <svg class="gingerbread" id="gingerbread" viewBox="0 0 120 150" aria-hidden="true">
+  <defs>
+    <filter id="inkGB" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".15" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/></filter>
+  </defs>
+  <g filter="url(#inkGB)" stroke="#2a1420" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M24 66Q6 58 10 42" stroke="#b5703f" stroke-width="12" fill="none"/>
+    <path class="arm" d="M96 66Q114 56 110 38" stroke="#b5703f" stroke-width="12" fill="none"/>
+    <path d="M60 12C78 12 84 28 84 44C84 64 94 72 98 90C102 112 94 132 76 138L72 148L50 148L46 138C28 132 18 112 22 90C26 72 36 64 36 44C36 28 42 12 60 12Z" fill="#b5703f"/>
+    <path d="M38 40Q44 50 50 40Q56 50 62 40Q68 50 74 40Q80 50 82 42" fill="none" stroke="#fffaf2" stroke-width="5"/>
+    <path d="M42 84Q60 96 78 84" fill="none" stroke="#fffaf2" stroke-width="4"/>
+    <circle cx="60" cy="110" r="4.5" fill="#c7263e"/><circle cx="46" cy="104" r="4" fill="#1f8a5b"/><circle cx="74" cy="104" r="4" fill="#d9ae35"/><circle cx="60" cy="124" r="4" fill="#2f6fd6"/>
+    <circle cx="49" cy="62" r="2.6" fill="#2a1420" stroke="none"/><circle cx="71" cy="62" r="2.6" fill="#2a1420" stroke="none"/>
+    <path d="M48 72Q60 82 72 72" fill="none" stroke-width="2.4"/>
+    <circle cx="42" cy="70" r="4" fill="#ec8f85" stroke="none" opacity=".7"/><circle cx="78" cy="70" r="4" fill="#ec8f85" stroke="none" opacity=".7"/>
+  </g>
+</svg>
+    <div class="bubble"><p id="guideText"></p><button class="btn gold" id="beginBtn" type="button" hidden>LET'S BEGIN</button></div>
+  </div>
+
+  <!-- no event on this device yet: create one, or open one with its organiser key -->
+  <section class="view" id="create" aria-labelledby="createT" hidden>
+    <form class="guide" id="createForm" hidden>
+      <h2 id="createT">Start a Secret Santa</h2>
+      <p class="hint">You'll get an organiser key. Keep it safe: it's the only way back into this event from another device.</p>
+      <label class="field"><span>Event name</span><input name="name" required maxlength="80" placeholder="Family Santa 2026" autocomplete="off"></label>
+      <label class="field"><span>Your name</span><input name="organizerName" required maxlength="60" placeholder="Manas" autocomplete="name"></label>
+      <label class="field"><span>Your WhatsApp <em>(optional)</em></span><input name="organizerWhatsapp" type="tel" inputmode="tel" placeholder="+91 98765 43210" autocomplete="tel"></label>
+      <div class="pair">
+        <label class="field"><span>Budget (₹)</span><input name="budgetInr" type="number" min="1" max="100000" value="500" inputmode="numeric"></label>
+        <label class="field"><span>Deliver by</span><input name="deliveryDate" type="date" value="2026-12-25"></label>
+      </div>
+      <label class="field"><span>A note for everyone <em>(optional)</em></span><textarea name="description" maxlength="500" placeholder="Keep it under ₹500, please!"></textarea></label>
+      <p class="msg" id="createMsg" role="status"></p>
+      <button class="btn gold" type="submit">Create the event</button>
+    </form>
+    <details class="enter">
+      <summary>Already started one? Enter your organiser key</summary>
+      <form class="guide" id="enterForm">
+        <label class="field"><span>Event code</span><input name="id" required autocomplete="off" spellcheck="false"></label>
+        <label class="field"><span>Organiser key</span><input name="token" required autocomplete="off" spellcheck="false"></label>
+        <p class="msg" id="enterMsg" role="status"></p>
+        <button class="btn plum" type="submit">Open the event</button>
+      </form>
+    </details>
+  </section>
+
+  <!-- organiser: the list, then the draw -->
+  <section class="view" id="setup" aria-labelledby="setupT" hidden>
+    <div class="box-area">
+      <div class="tinbox" id="tinbox">
+  <div class="chits" id="chits"></div>
+  <svg viewBox="0 0 260 150" aria-hidden="true">
+    <rect x="12" y="66" width="236" height="78" rx="6" fill="#4b1f6e" stroke="#d9ae35" stroke-width="3"/>
+    <rect x="26" y="74" width="208" height="46" rx="4" fill="#1c0833"/>
+    <rect x="118" y="66" width="24" height="78" fill="#c7263e"/>
+    <rect x="12" y="122" width="236" height="10" fill="#d9ae35"/>
+    <g class="lid"><rect x="6" y="38" width="248" height="30" rx="6" fill="#2b0f4c" stroke="#d9ae35" stroke-width="3"/><rect x="118" y="38" width="24" height="30" fill="#c7263e"/><path d="M130 38c-20-18-40-8-30 4M130 38c20-18 40-8 30 4" stroke="#d9ae35" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+    <g class="seal"><circle cx="222" cy="22" r="20" fill="#d9ae35"/><circle cx="222" cy="22" r="14" fill="none" stroke="#8f6c12" stroke-width="2"/><path d="M222 12l3 7 7 1-5 5 2 7-7-4-7 4 2-7-5-5 7-1z" fill="#8f6c12"/></g>
+  </svg>
+</div>
+<p class="banner" id="banner">The Secret Santa draw is ready!</p>
+    </div>
+    <div class="guide">
+      <h2 id="setupT">Who's in the tin</h2>
+      <p class="hint" id="setupHint"></p>
+      <form class="add" id="addForm">
+        <label class="vh" for="nm">Name</label>
+        <input id="nm" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="Name">
+        <label class="vh" for="wa">WhatsApp number</label>
+        <input id="wa" type="tel" inputmode="tel" autocomplete="off" placeholder="+91 98765 43210" value="+91 ">
+        <button class="btn plum" type="submit">Add</button>
+      </form>
+      <details class="paste">
+        <summary>Paste a whole list instead</summary>
+        <label class="vh" for="bulk">List of names and numbers</label>
+        <textarea id="bulk" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="One per line: Name, WhatsApp number"></textarea>
+        <button class="btn line" id="bulkAdd" type="button">Add these people</button>
+      </details>
+      <p class="msg" id="msg" role="status"></p>
+      <ul class="people" id="people"></ul>
+      <p class="empty" id="empty"></p>
+      <div class="row"><button class="link" id="redraw" type="button" hidden>Draw again</button></div>
+    </div>
+    <div class="tools">
+      <button type="button" id="forget">Forget this event on this device</button>
+    </div>
+  </section>
+
+  <!-- organiser: after finalising, each person's private link -->
+  <section class="view send" id="send" aria-labelledby="sendT" hidden>
+    <div class="guide">
+      <h2 id="sendT">Send everyone their link</h2>
+      <p class="hint" id="sendHint"></p>
+      <ul class="people" id="sendList"></ul>
+      <p class="msg" id="msg2" role="status"></p>
+    </div>
+    <div class="tools">
+      <button type="button" id="forget2">Forget this event on this device</button>
+    </div>
+  </section>
+
+  <!-- a person's own page: their match once finalised, or their gift ideas before then -->
+  <section class="view" id="reveal" aria-labelledby="hiT" hidden>
+    <div class="hello">
+      <h2 id="hiT"></h2>
+      <p id="hiP"></p>
+    </div>
+    <div id="sweetWrap" hidden>
+      <div class="sweet" id="sweet">
+        <span class="slip" id="slip"><small>You're buying a present for</small><strong id="to"></strong></span>
+        <svg viewBox="0 55 340 140" aria-hidden="true">
+          <g class="twist twL"><path d="M96 125L14 62c-6 22-4 44 6 63-10 19-12 41-6 63z" fill="currentColor"/><path d="M96 125L24 80M96 125L18 125M96 125L24 170" stroke="#000" stroke-opacity=".18" stroke-width="2"/></g>
+          <g class="twist twR"><path d="M244 125l82-63c6 22 4 44-6 63 10 19 12 41 6 63z" fill="currentColor"/><path d="M244 125l72-45M244 125h78M244 125l72 45" stroke="#000" stroke-opacity=".18" stroke-width="2"/></g>
+          <g class="half top"><path d="M90 125c0-38 30-62 80-62s80 24 80 62z" fill="currentColor"/><path d="M118 92c26-14 80-14 106 0" stroke="#fff" stroke-opacity=".4" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+          <g class="half bot"><path d="M90 125c0 38 30 62 80 62s80-24 80-62z" fill="currentColor"/><path d="M90 125c0 38 30 62 80 62s80-24 80-62" fill="#000" fill-opacity=".14"/></g>
+        </svg>
+      </div>
+      <p class="unwrap"><button class="btn gold" id="unwrap" type="button" aria-expanded="false" aria-controls="slip">Unwrap it</button></p>
+      <p class="after" id="after" aria-live="polite"></p>
+      <p class="budget" id="budget"></p>
+    </div>
+    <form class="guide prefs" id="prefs" hidden>
+      <h2>Your gift ideas</h2>
+      <p class="hint">Up to three. Your Secret Santa sees these, never your name.</p>
+      <label class="field"><span>Idea 1</span><input name="p0" maxlength="80" placeholder="e.g. Cute stationery" autocomplete="off"></label>
+      <label class="field"><span>Idea 2</span><input name="p1" maxlength="80" placeholder="e.g. Skincare" autocomplete="off"></label>
+      <label class="field"><span>Idea 3 <em>(optional)</em></span><input name="p2" maxlength="80" placeholder="e.g. Books" autocomplete="off"></label>
+      <p class="msg" id="prefsMsg" role="status"></p>
+      <button class="btn gold" id="prefsSave" type="submit">Save my ideas</button>
+    </form>
+    <p class="mine"><a href="/">Run your own Secret Santa</a></p>
+  </section>
+  <p class="again" id="againP"><button type="button" id="again">Visit Santa again</button></p>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="in">
+    <p class="note" id="count" aria-live="polite"></p>
+    <button class="btn gold" id="shake" type="button" disabled></button>
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <h2 id="dlgT"></h2>
+  <p id="dlgP"></p>
+  <p class="keybox" id="dlgKey" hidden></p>
+  <div class="row">
+    <button class="btn gold" id="dlgYes" type="button"></button>
+    <button class="btn line" id="dlgNo" type="button">Cancel</button>
+  </div>
+</dialog>
+
+<script>
+/* ---------- snowfall ---------- */
+{
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W=0,H=0,flakes=[],last=0;
+const mk=any=>{const z=Math.random();return{x:Math.random()*W,y:any?Math.random()*H:-10,r:.6+z*z*3,v:.25+z*1.1,p:Math.random()*6.28,s:.4+Math.random()*1.2,o:.3+z*.55}};
+function size(){
+  const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  const n=Math.min(200,Math.round(W*H/9000));
+  while(flakes.length<n)flakes.push(mk(true));flakes.length=n;
+  if(still)draw();
+}
+function draw(){cx.clearRect(0,0,W,H);cx.fillStyle='#fff';for(const f of flakes){cx.globalAlpha=f.o;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}cx.globalAlpha=1}
+function tick(t){
+  const dt=Math.min(50,t-(last||t))/16.7;last=t;
+  for(const f of flakes){f.y+=f.v*dt*1.3;f.x+=(Math.sin(t/1000*f.s+f.p)*.5+.2)*dt;
+    if(f.y>H+6)Object.assign(f,mk(false));if(f.x>W+6)f.x=-6;else if(f.x<-6)f.x=W+6}
+  draw();requestAnimationFrame(tick);
+}
+addEventListener('resize',size);size();if(!still)requestAnimationFrame(tick);
+}
+
+/* ---------- intro scene: stars, trees, fence, gate ---------- */
+{
+const NS='http://www.w3.org/2000/svg';
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const el=(p,tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const $=id=>document.getElementById(id);
+for(let i=0;i<140;i++){
+  const y=rnd()*520,c=el($('stars'),'circle',{cx:rnd()*1600,cy:y,r:(rnd()*1.3+.4).toFixed(2),fill:'#fff',opacity:(.35+rnd()*.6*(1-y/600)).toFixed(2)});
+  if(rnd()<.35){c.setAttribute('class','tw');c.style.animationDelay=(rnd()*4).toFixed(2)+'s'}
+}
+function tree(g,x,base,h,col,snow){
+  el(g,'rect',{x:x-h*.035,y:base-h*.12,width:h*.07,height:h*.12,fill:'#2a1418'});
+  for(let i=0;i<3;i++){
+    const by=base-h*.1-i*h*.24,ty=by-h*.42,hw=h*.34*(1-i*.24);
+    el(g,'polygon',{points:`${x-hw},${by} ${x},${ty} ${x+hw},${by}`,fill:col});
+    el(g,'polygon',{points:`${x-hw*.42},${ty+(by-ty)*.42} ${x},${ty} ${x+hw*.42},${ty+(by-ty)*.42} ${x+hw*.15},${ty+(by-ty)*.36} ${x},${ty+(by-ty)*.46} ${x-hw*.15},${ty+(by-ty)*.36}`,fill:snow});
+    el(g,'path',{d:`M${x-hw} ${by} Q${x-hw*.5} ${by-6} ${x} ${by-2} T${x+hw} ${by}`,stroke:snow,'stroke-width':4,fill:'none','stroke-linecap':'round'});
+  }
+}
+for(let x=-20;x<1640;x+=28+rnd()*40){tree($('farTrees'),x,575+Math.sin(x/260)*18+rnd()*14,55+rnd()*60,'#2a1550','#c9bde3')}
+[[60,800,300],[200,790,230],[330,805,280],[470,795,210],[548,775,190],[1052,775,195],[1150,800,270],[1290,790,230],[1420,805,300],[1550,795,240]]
+  .forEach(([x,b,h])=>tree($('nearTrees'),x,b,h,'#1a0b33','#efeaf7'));
+for(let x=588;x<1012;x+=11+rnd()*8){const l=6+rnd()*16;el($('icicles'),'polygon',{points:`${x-3},486 ${x+3},486 ${x},${486+l}`})}
+const F=$('fence');
+const pick=(g,x,top,w=16,bottom=850)=>{el(g,'path',{d:`M${x} ${bottom}V${top+8}L${x+w/2} ${top}L${x+w} ${top+8}V${bottom}Z`,fill:'#eadfcc'});el(g,'ellipse',{cx:x+w/2,cy:top+3,rx:w/2+2,ry:4,fill:'#f8f5fc'})};
+for(const [a,b] of [[-10,712],[888,1610]]){
+  el(F,'rect',{x:a,y:788,width:b-a,height:9,fill:'#d8cab2'});el(F,'rect',{x:a,y:826,width:b-a,height:9,fill:'#d8cab2'});
+  el(F,'rect',{x:a,y:785,width:b-a,height:4,fill:'#f8f5fc'});
+  for(let x=a+6;x<b-10;x+=30)pick(F,x,770+Math.sin(x/37)*3);
+}
+const leaf=(g,x0,dir)=>{el(g,'rect',{x:x0,y:788,width:60,height:8,fill:'#d8cab2'});el(g,'rect',{x:x0,y:826,width:60,height:8,fill:'#d8cab2'});
+  for(let k=0;k<4;k++)pick(g,dir>0?x0+4+k*14:x0+46-k*14,766-k*7,11,846)};
+leaf($('gL'),741,1);leaf($('gR'),799,-1);
+}
+
+/* ---------- intro: Santa sips, the view glides to the gate, then carries through it ---------- */
+const intro={done:true,then:null,play:null};
+{
+const $=id=>document.getElementById(id);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const b=document.body;
+let stage='idle',timer=0,anim=null,timers=[];
+$('introSub').textContent=`Christmas ${new Date().getFullYear()} at the North Pole`;
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+function clearAll(){clearTimeout(timer);timers.forEach(clearTimeout);timers=[]}
+function reset(){
+  if(anim){anim.cancel();anim=null}
+  const z=$('zoom');z.classList.remove('open');z.style.transformOrigin='';
+}
+function arrive(){
+  clearAll();stage='in';reset();
+  b.classList.remove('intro','zooming');
+  $('introUI').hidden=true;
+  intro.done=true;intro.then&&intro.then();
+}
+/* one continuous camera move: a dolly to Santa, then a single push through the gate.
+   A Web Animation with one timeline, so nothing stalls or restarts at the join. */
+function glide(){
+  if(stage!=='idle')return;stage='gliding';clearTimeout(timer);
+  if(still){arrive();return}
+  b.classList.add('zooming');
+  const z=$('zoom'),svg=$('sceneSvg'),m=svg.getScreenCTM();
+  const pt=(x,y)=>{const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(m)};
+  const a=pt(622,575),c=pt(902,862);                       /* Santa on his bench and the whole gate */
+  const fx=(a.x+c.x)/2,fy=(a.y+c.y)/2;
+  const s1=Math.max(1.2,Math.min(innerWidth*.96/(c.x-a.x),innerHeight*.66/(c.y-a.y)));
+  const G=pt(800,770),s2=s1*3.4;                           /* the gate's threshold */
+  /* transform-origin 0 0: a point p lands at t + s*p, so t = target - s*p */
+  /* keep the scene covering the screen: never let its edges move inside the viewport */
+  const T=(s,tx,ty)=>{tx=Math.min(0,Math.max(innerWidth*(1-s),tx));ty=Math.min(0,Math.max(innerHeight*(1-s),ty));return `translate(${tx}px,${ty}px) scale(${s})`};
+  z.style.transformOrigin='0 0';
+  anim=z.animate([
+    {transform:T(1,0,0),easing:'cubic-bezier(.55,0,.3,1)'},
+    {transform:T(s1,innerWidth/2-s1*fx,innerHeight*.36-s1*fy),offset:.55,easing:'cubic-bezier(.5,0,.8,.5)'},
+    {transform:T(s2,innerWidth/2-s2*G.x,innerHeight/2-s2*G.y)}
+  ],{duration:3400,fill:'forwards'});
+  later(()=>$('zoom').classList.add('open'),1900);          /* the gate swings as the view reaches it */
+  later(()=>$('flash').classList.add('on'),2700);
+  later(()=>{arrive();const f=$('flash');f.classList.add('off');f.classList.remove('on');later(()=>f.classList.remove('off'),1000)},3400);
+}
+/* plays on every load; "Visit Santa again" in the app replays it */
+function play(){
+  clearAll();stage='idle';intro.done=false;reset();
+  $('introUI').hidden=false;b.classList.add('intro');scrollTo(0,0);
+  $('flash').classList.remove('on','off');
+  if(still)$('sceneSvg').pauseAnimations?.();
+  timer=setTimeout(glide,still?2500:4200);
+}
+$('scene').addEventListener('click',glide);
+$('skipIntro').addEventListener('click',arrive);
+intro.play=play;
+if(location.pathname.startsWith('/reveal/')||location.pathname.startsWith('/prefs/')){b.classList.remove('intro');$('introUI').hidden=true}else play();
+}
+
+/* ---------- app: organiser and participant views, wired to the server ---------- */
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FOILS=['#c7263e','#1f8a5b','#2f6fd6','#f08a24','#d9ae35','#c2338a','#1a9aa0','#8a5cf0'];
+const foil=i=>FOILS[Math.max(0,Number(i)||0)%FOILS.length];
+const swatch=i=>`<svg class="foil" style="--c:${foil(i)}" aria-hidden="true"><use href="#i-foil"/></svg>`;
+const icon=n=>`<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const prettyDate=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const ORG_KEY='ss-organiser';
+const PARTICIPANT=location.pathname.match(/^\/(reveal|prefs)\/([^/]+)$/);
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.body.classList.toggle('participant',!!PARTICIPANT);
+const TILT=[-6,4,-3,7,-8,3,-2,6,-5,2,-7,5];
+const WELCOME="Ho ho ho! Welcome to Santa's workshop! We've got an important mission this Christmas. Let's find out who's gifting whom this year!";
+
+class ApiError extends Error{constructor(status,message,details){super(message);this.status=status;this.details=details}}
+async function api(path,{method='GET',token,body}={}){
+  let res;
+  try{
+    res=await fetch(path,{method,headers:{...(body!==undefined?{'Content-Type':'application/json'}:{}),...(token?{Authorization:`Bearer ${token}`}:{})},body:body!==undefined?JSON.stringify(body):undefined});
+  }catch(e){
+    throw new ApiError(0,"Can't reach the Secret Santa server. Start it with node server.mjs, then open http://localhost:3000.");
+  }
+  const json=await res.json().catch(()=>({}));
+  if(!res.ok){
+    const lines=Array.isArray(json.details)?json.details.map(d=>d.line?`Line ${d.line}: ${d.error}`:d.error).filter(Boolean):[];
+    throw new ApiError(res.status,[json.error||'Something went wrong. Please try again.',...lines].join(' '),json.details);
+  }
+  return json;
+}
+const say=(id,text,err)=>{const m=$(id);m.textContent=text;m.className='msg'+(err?' err':'')};
+const readOrg=()=>{try{const v=JSON.parse(localStorage.getItem(ORG_KEY));return v&&v.id&&v.token?v:null}catch(e){return null}};
+const saveOrg=v=>{org=v;try{v?localStorage.setItem(ORG_KEY,JSON.stringify(v)):localStorage.removeItem(ORG_KEY)}catch(e){}};
+let org=readOrg(), dash=null, people=[], links=[], editing=null, busy=false, myToken=null, current=null;
+let begun=false, chitsReady=false;
+const knownChits=new Set();
+
+// the gingerbread guide says what to do next
+function guide(text,cheer){
+  $('guideText').textContent=text;
+  const g=$('gingerbread');
+  g.classList.toggle('cheer',!!cheer);
+}
+
+function ask(title,body,yes,{single=false,key=''}={}){
+  return new Promise(res=>{
+    const d=$('dlg');
+    $('dlgT').textContent=title;$('dlgP').textContent=body;$('dlgYes').textContent=yes;
+    const k=$('dlgKey');k.hidden=!key;k.textContent=key;
+    $('dlgNo').hidden=single;
+    const done=v=>{d.close();res(v)};
+    $('dlgYes').onclick=()=>done(true);
+    $('dlgNo').onclick=()=>done(false);
+    d.oncancel=e=>{e.preventDefault();if(!single)done(false)};
+    d.onclick=e=>{if(e.target===d&&!single)done(false)};
+    d.showModal();$('dlgYes').focus();
+  });
+}
+
+const SECTIONS=['create','setup','send','reveal'];
+function showOnly(id){SECTIONS.forEach(s=>{$(s).hidden=s!==id})}
+const flash=(t,err)=>say(dash&&dash.event.status==='finalised'?'msg2':'msg',t,err);
+
+function showCreate(){
+  showOnly('create');$('bar').hidden=true;$('againP').hidden=false;
+  $('when').textContent='Christmas 2026 · for the whole family';
+  $('createForm').hidden=!begun;
+  $('beginBtn').hidden=begun;
+  guide(WELCOME,false);
+}
+
+async function refresh(){
+  if(!org){showCreate();return}
+  const [d,p]=await Promise.all([
+    api(`/api/events/${org.id}`,{token:org.token}),
+    api(`/api/events/${org.id}/participants`,{token:org.token}),
+  ]);
+  dash=d;people=p.participants;
+  links=d.event.status==='finalised'?(await api(`/api/events/${org.id}/links`,{token:org.token})).links:[];
+  renderOrganiser();
+}
+// a stale or unknown event drops back to the start; a network problem stays on screen
+async function safeRefresh(){
+  try{await refresh()}
+  catch(e){
+    if(e.status===401||e.status===404){
+      saveOrg(null);dash=null;showCreate();
+      say('createMsg',"That event isn't available from this device. Enter its organiser key, or start a new one.",true);
+    }else{
+      showOnly('setup');$('bar').hidden=true;say('msg',e.message,true);
+    }
+  }
+}
+
+function renderOrganiser(){
+  const e=dash.event;
+  $('when').textContent=`${e.name} · budget ₹${e.budgetInr} · deliver by ${prettyDate(e.deliveryDate)}`;
+  $('againP').hidden=false;
+  if(e.status==='finalised'){showOnly('send');renderSend();$('bar').hidden=true}
+  else{showOnly('setup');renderSetup();$('bar').hidden=false}
+}
+
+const rowHtml=(p,i)=>`<li style="--c:${foil(i)}">${swatch(i)}<span class="who"><span class="nm">${esc(p.name)}</span><span class="state">${esc(p.whatsapp)}</span></span><span class="acts"><button class="link small" type="button" data-edit="${p.id}">Edit</button><button class="rm" type="button" data-rm="${p.id}" aria-label="Take ${esc(p.name)} out">${icon('x')}</button></span></li>`;
+const editRow=(p,i)=>`<li class="editing" style="--c:${foil(i)}">${swatch(i)}<form class="edit" data-save="${p.id}"><input name="name" maxlength="60" value="${esc(p.name)}" aria-label="Name"><input name="whatsapp" type="tel" inputmode="tel" value="${esc(p.whatsapp)}" aria-label="WhatsApp number"><button class="btn plum" type="submit">Save</button><button class="link" type="button" data-cancel>Cancel</button></form></li>`;
+
+// the name chits: one per person, dropped into the tin; only new ones fall
+function renderChits(){
+  const shown=people.slice(0,12);
+  const fresh=new Set();
+  $('chits').innerHTML=shown.map((p,i)=>{
+    const drop=chitsReady&&!knownChits.has(p.id);
+    if(drop)fresh.add(p.id);
+    return `<span class="chit${drop?' drop':''}" style="--r:${TILT[i%TILT.length]}deg">${esc(p.name)}</span>`;
+  }).join('')+(people.length>12?`<span class="chit more">+${people.length-12} more</span>`:'');
+  people.forEach(p=>knownChits.add(p.id));
+  chitsReady=true;
+}
+
+function renderSetup(){
+  const n=people.length,drawn=dash.event.status==='drawn';
+  $('setupT').textContent=drawn?'The draw is ready':"Who's in the tin";
+  $('setupHint').textContent=drawn
+    ?'Check the list. Draw again to reshuffle, or finalise to lock it and send everyone their link.'
+    :'Add everyone taking part, including yourself. You need at least three.';
+  $('people').innerHTML=people.map((p,i)=>editing===p.id?editRow(p,i):rowHtml(p,i)).join('');
+  $('empty').textContent=n?'':'Nobody yet. Add the first person above.';
+  $('empty').hidden=n>0;
+  $('redraw').hidden=!drawn;
+  renderChits();
+  $('tinbox').classList.toggle('ready',drawn);
+  const shake=$('shake');
+  shake.disabled=!drawn&&n<3;
+  shake.dataset.action=drawn?'finalise':'draw';
+  shake.innerHTML=drawn?`${icon('check')}Finalise the draw`:`<svg aria-hidden="true"><use href="#i-shake"/></svg>Shake the tin`;
+  $('count').textContent=drawn?`${n} people. Nothing is locked until you finalise.`
+    :n===0?'':n<3?`${n} in the tin. Add ${3-n} more to draw.`:`${n} people in the tin.`;
+  if(drawn)guide('The Secret Santa draw is ready! Draw again if you like, or finalise to lock it in.',true);
+  else if(n===0)guide('Pop your first name in the tin. You need at least three people before we can draw.',false);
+  else if(n<3)guide(`Add ${3-n} more and we can shake the tin.`,false);
+  else guide("Everyone's in! Now comes the exciting part. Let's find out who's gifting whom!",true);
+}
+
+function renderSend(){
+  const total=people.length,sent=dash.delivery.sentManually;
+  guide('Off you go! Send each person their private link, then tap Mark sent as you go.',false);
+  $('sendHint').textContent=`The draw is locked. Send each person their link on WhatsApp, then tap Mark sent. ${sent} of ${total} sent. Anyone with a link can open it, so don't open other people's.`;
+  $('sendList').innerHTML=links.map(l=>{
+    const i=Math.max(0,people.findIndex(p=>p.id===l.participantId));
+    const p=people[i]||{};
+    const done=l.delivery==='sent_manual';
+    return `<li class="${done?'done':''}" style="--c:${foil(i)}">${swatch(i)}<span class="who"><span class="nm">${esc(l.name)}</span><span class="state">${done?icon('check')+'Sent by hand':'Not sent yet'} · ${p.preferencesSubmitted?'ideas added':'no ideas yet'}</span></span><span class="acts"><a class="btn plum" href="${esc(l.whatsappUrl)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn line" type="button" data-copy="${esc(l.revealUrl)}">Copy link</button>${done?'':`<button class="btn line" type="button" data-sent="${l.participantId}">Mark sent</button>`}</span></li>`;
+  }).join('');
+}
+
+// one action at a time; refresh from the server afterwards, then say what happened
+async function act(fn,ok){
+  if(busy)return;busy=true;
+  try{
+    const r=await fn();
+    await safeRefresh();
+    if(ok)flash(typeof ok==='function'?ok(r):ok);
+    return r;
+  }catch(e){
+    await safeRefresh();
+    flash(e.message,true);
+  }finally{busy=false}
+}
+
+$('beginBtn').addEventListener('click',()=>{begun=true;showCreate();$('createForm').querySelector('[name=name]').focus()});
+
+$('createForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const body=Object.fromEntries(new FormData(e.target));
+  body.budgetInr=Number(body.budgetInr||500);
+  say('createMsg','Creating the event…');
+  try{
+    const created=await api('/api/events',{method:'POST',body});
+    saveOrg({id:created.id,token:created.organizerToken});
+    say('createMsg','');
+    await ask('Save your organiser key','This is the only way back into this event from another device, or after clearing this browser. We cannot recover it.','I have saved it',{single:true,key:created.organizerToken});
+    await safeRefresh();
+  }catch(err){say('createMsg',err.message,true)}
+});
+
+$('enterForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const id=e.target.querySelector('[name=id]').value.trim();
+  const token=e.target.querySelector('[name=token]').value.trim();
+  try{
+    await api(`/api/events/${encodeURIComponent(id)}`,{token});
+    saveOrg({id,token});say('enterMsg','');
+    await safeRefresh();
+  }catch(err){say('enterMsg',err.status===401?'That key does not match this event.':err.message,true)}
+});
+
+$('addForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('nm').value.trim(),whatsapp=$('wa').value.trim();
+  if(!name){flash('Type their name first.',true);return}
+  if(whatsapp.replace(/\D/g,'').length<8){flash('Add their WhatsApp number, with the country code. Indian numbers can start with 98… and +91 is added for you.',true);return}
+  const r=await act(()=>api(`/api/events/${org.id}/participants`,{method:'POST',token:org.token,body:{entries:[{name,whatsapp}]}}),'Added.');
+  if(r){$('nm').value='';$('wa').value='+91 ';$('nm').focus()}
+});
+
+$('bulkAdd').addEventListener('click',async()=>{
+  const text=$('bulk').value;
+  const r=await act(()=>api(`/api/events/${org.id}/participants`,{method:'POST',token:org.token,body:{text}}),r=>`Added ${r.added}.`);
+  if(r)$('bulk').value='';
+});
+
+$('people').addEventListener('click',e=>{
+  const edit=e.target.closest('[data-edit]'),rm=e.target.closest('[data-rm]'),cancel=e.target.closest('[data-cancel]');
+  if(cancel){editing=null;renderSetup();return}
+  if(edit){editing=Number(edit.dataset.edit);renderSetup();$('people').querySelector('input[name=name]')?.focus();return}
+  if(rm)act(()=>api(`/api/events/${org.id}/participants/${rm.dataset.rm}`,{method:'DELETE',token:org.token}));
+});
+$('people').addEventListener('submit',e=>{
+  const form=e.target.closest('form[data-save]');
+  if(!form)return;
+  e.preventDefault();
+  const body={name:form.querySelector('[name=name]').value,whatsapp:form.querySelector('[name=whatsapp]').value};
+  editing=null;
+  act(()=>api(`/api/events/${org.id}/participants/${form.dataset.save}`,{method:'PATCH',token:org.token,body}),'Saved.');
+});
+
+// the box shakes and closes while the server draws; the result comes from the server, not the animation
+async function doDraw(){
+  if(busy)return;busy=true;
+  $('shake').disabled=true;
+  const box=$('tinbox');
+  box.classList.add('closed','shaking');
+  document.body.classList.add('shake','wiggle');
+  try{
+    const [r]=await Promise.all([
+      api(`/api/events/${org.id}/draw`,{method:'POST',token:org.token}),
+      new Promise(res=>setTimeout(res,reduced?0:900)),
+    ]);
+    document.body.classList.remove('shake','wiggle');
+    box.classList.remove('shaking','closed');
+    busy=false;
+    await safeRefresh();
+    flash(r.redraw?'Drawn again. Nobody has the same person as before.':'The draw is ready. Finalise it when everyone is in.');
+  }catch(e){
+    document.body.classList.remove('shake','wiggle');
+    box.classList.remove('shaking','closed');
+    busy=false;
+    await safeRefresh();
+    flash(e.message,true);
+  }
+}
+$('shake').addEventListener('click',async()=>{
+  if(dash&&dash.event.status==='drawn'){
+    const ok=await ask('Finalise the draw?',"This locks the names and the draw, so you can't redraw after this. Then you can send everyone their private link.",'Finalise the draw');
+    if(ok)act(()=>api(`/api/events/${org.id}/finalise`,{method:'POST',token:org.token,body:{confirm:true}}),'Locked. Send each person their link below.');
+  }else if(await ask('Shake the tin?','This draws the names now. Nothing reaches anyone until you finalise, and you can draw again until then.','Shake the tin')) doDraw();
+});
+$('redraw').addEventListener('click',async()=>{
+  if(await ask('Draw again?','This reshuffles everyone. Nobody gets the same person as before, and nothing is locked until you finalise.','Draw again')) doDraw();
+});
+
+$('sendList').addEventListener('click',async e=>{
+  const sent=e.target.closest('[data-sent]'),copy=e.target.closest('[data-copy]');
+  if(sent){act(()=>api(`/api/events/${org.id}/links/${sent.dataset.sent}/sent`,{method:'POST',token:org.token}),r=>r.alreadyRecorded?'Already recorded.':'Recorded. Thank you.');return}
+  if(copy){
+    try{await navigator.clipboard.writeText(copy.dataset.copy);flash('Link copied. Paste it into WhatsApp.')}
+    catch(err){flash(`Couldn't copy here. The link is: ${copy.dataset.copy}`,true)}
+  }
+});
+
+async function forget(){
+  const ok=await ask('Forget this event on this device?','The event stays on the server. To get back in, you need its organiser key. Have you saved it?','Forget it here');
+  if(!ok)return;
+  saveOrg(null);dash=null;knownChits.clear();chitsReady=false;begun=false;
+  await safeRefresh();
+}
+$('forget').addEventListener('click',forget);
+$('forget2').addEventListener('click',forget);
+
+// ---- the participant's own page ----
+function fillPrefs(p){
+  const f=$('prefs');
+  [0,1,2].forEach(i=>{const input=f.querySelector(`[name=p${i}]`);input.value=p.preferences[i]||'';input.disabled=p.locked});
+  $('prefsSave').disabled=p.locked;
+  say('prefsMsg',p.locked?'Locked: the draw is finalised.':'');
+}
+async function showIdeas(){
+  const p=await api(`/api/prefs/${encodeURIComponent(myToken)}`);
+  $('hiT').textContent=`Hi ${p.name},`;
+  $('hiP').textContent="The draw isn't finalised yet. Tell your Secret Santa what you'd like. You'll see your match here once the organiser finalises it.";
+  $('sweetWrap').hidden=true;
+  fillPrefs(p);
+  $('prefs').hidden=false;
+}
+function showMatch(r){
+  current=r;
+  $('hiT').textContent=`Hi ${r.you.name},`;
+  $('hiP').textContent="Your Secret Santa sweet is ready. Make sure nobody's looking, then unwrap it.";
+  $('to').textContent=r.recipient.name;
+  $('sweet').style.setProperty('--c',foil(r.you.slot));
+  $('budget').textContent=`Budget ₹${r.budgetInr} · deliver by ${prettyDate(r.deliveryDate)}`;
+  $('sweetWrap').hidden=false;$('prefs').hidden=true;
+  document.body.classList.remove('open');
+  $('unwrap').textContent='Unwrap it';$('unwrap').setAttribute('aria-expanded','false');$('after').textContent='';
+}
+function toggleSweet(){
+  if(!current)return;
+  const open=document.body.classList.toggle('open');
+  $('unwrap').setAttribute('aria-expanded',String(open));
+  $('unwrap').textContent=open?'Wrap it back up':'Unwrap it';
+  const ideas=current.recipient.preferences;
+  $('after').textContent=open?`Keep it secret! ${ideas.length?`Their ideas: ${ideas.join(', ')}.`:'They have not added any ideas yet.'}`:'';
+}
+$('unwrap').addEventListener('click',toggleSweet);
+$('sweet').addEventListener('click',toggleSweet);
+$('prefs').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const list=[0,1,2].map(i=>e.target.querySelector(`[name=p${i}]`).value.trim()).filter(Boolean);
+  try{
+    const r=await api(`/api/prefs/${encodeURIComponent(myToken)}`,{method:'PUT',body:{preferences:list}});
+    fillPrefs({preferences:r.preferences,locked:false});
+    say('prefsMsg',list.length?'Saved. Thank you!':'Saved, with no ideas for now.');
+  }catch(err){say('prefsMsg',err.message,true)}
+});
+
+async function openParticipant(token){
+  myToken=token;
+  showOnly('reveal');$('againP').hidden=true;$('bar').hidden=true;
+  $('when').textContent='Christmas 2026 · for the whole family';
+  try{
+    showMatch(await api(`/api/reveal/${encodeURIComponent(token)}`));
+  }catch(e){
+    if(e.status===409){await showIdeas()}
+    else{
+      $('hiT').textContent=e.status===404?'This link is not valid':"Can't open this right now";
+      $('hiP').textContent=e.status===404?'Ask the person who sent it to send you a new one.':e.message;
+      $('sweetWrap').hidden=true;$('prefs').hidden=true;
+    }
+  }
+}
+
+$('again').addEventListener('click',()=>intro.play());
+intro.then=()=>{if(!$('setup').hidden)$('nm').focus({preventScroll:true})};
+
+(async()=>{
+  if(PARTICIPANT){await openParticipant(decodeURIComponent(PARTICIPANT[2]))}
+  else{await safeRefresh()}
+})();
+}
+</script>
+</body>
+</html>

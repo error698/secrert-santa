@@ -1,0 +1,24 @@
+{
+  "name": "secret-santa",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Secret Santa: organiser, private links and WhatsApp delivery",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env.local server.mjs",
+    "build": "node scripts/build.mjs",
+    "migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "test": "node --test test/draw.test.mjs test/api.test.mjs"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "embedded-postgres": "^17.12.0-beta.19"
+  }
+}

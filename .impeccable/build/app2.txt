@@ -1,0 +1,347 @@
+/* ---------- app: organiser and participant views, wired to the server ---------- */
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FOILS=['#c7263e','#1f8a5b','#2f6fd6','#f08a24','#d9ae35','#c2338a','#1a9aa0','#8a5cf0'];
+const foil=i=>FOILS[Math.max(0,Number(i)||0)%FOILS.length];
+const swatch=i=>`<svg class="foil" style="--c:${foil(i)}" aria-hidden="true"><use href="#i-foil"/></svg>`;
+const icon=n=>`<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const prettyDate=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const ORG_KEY='ss-organiser';
+const PARTICIPANT=location.pathname.match(/^\/(reveal|prefs)\/([^/]+)$/);
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.body.classList.toggle('participant',!!PARTICIPANT);
+const TILT=[-6,4,-3,7,-8,3,-2,6,-5,2,-7,5];
+const WELCOME="Ho ho ho! Welcome to Santa's workshop! We've got an important mission this Christmas. Let's find out who's gifting whom this year!";
+
+class ApiError extends Error{constructor(status,message,details){super(message);this.status=status;this.details=details}}
+async function api(path,{method='GET',token,body}={}){
+  let res;
+  try{
+    res=await fetch(path,{method,headers:{...(body!==undefined?{'Content-Type':'application/json'}:{}),...(token?{Authorization:`Bearer ${token}`}:{})},body:body!==undefined?JSON.stringify(body):undefined});
+  }catch(e){
+    throw new ApiError(0,"Can't reach the Secret Santa server. Start it with node server.mjs, then open http://localhost:3000.");
+  }
+  const json=await res.json().catch(()=>({}));
+  if(!res.ok){
+    const lines=Array.isArray(json.details)?json.details.map(d=>d.line?`Line ${d.line}: ${d.error}`:d.error).filter(Boolean):[];
+    throw new ApiError(res.status,[json.error||'Something went wrong. Please try again.',...lines].join(' '),json.details);
+  }
+  return json;
+}
+const say=(id,text,err)=>{const m=$(id);m.textContent=text;m.className='msg'+(err?' err':'')};
+const readOrg=()=>{try{const v=JSON.parse(localStorage.getItem(ORG_KEY));return v&&v.id&&v.token?v:null}catch(e){return null}};
+const saveOrg=v=>{org=v;try{v?localStorage.setItem(ORG_KEY,JSON.stringify(v)):localStorage.removeItem(ORG_KEY)}catch(e){}};
+let org=readOrg(), dash=null, people=[], links=[], editing=null, busy=false, myToken=null, current=null;
+let begun=false, chitsReady=false;
+const knownChits=new Set();
+
+// the gingerbread guide says what to do next
+function guide(text,cheer){
+  $('guideText').textContent=text;
+  const g=$('gingerbread');
+  g.classList.toggle('cheer',!!cheer);
+}
+
+function ask(title,body,yes,{single=false,key=''}={}){
+  return new Promise(res=>{
+    const d=$('dlg');
+    $('dlgT').textContent=title;$('dlgP').textContent=body;$('dlgYes').textContent=yes;
+    const k=$('dlgKey');k.hidden=!key;k.textContent=key;
+    $('dlgNo').hidden=single;
+    const done=v=>{d.close();res(v)};
+    $('dlgYes').onclick=()=>done(true);
+    $('dlgNo').onclick=()=>done(false);
+    d.oncancel=e=>{e.preventDefault();if(!single)done(false)};
+    d.onclick=e=>{if(e.target===d&&!single)done(false)};
+    d.showModal();$('dlgYes').focus();
+  });
+}
+
+const SECTIONS=['create','setup','send','reveal'];
+function showOnly(id){SECTIONS.forEach(s=>{$(s).hidden=s!==id})}
+const flash=(t,err)=>say(dash&&dash.event.status==='finalised'?'msg2':'msg',t,err);
+
+function showCreate(){
+  showOnly('create');$('bar').hidden=true;$('againP').hidden=false;
+  $('when').textContent='Christmas 2026 · for the whole family';
+  $('createForm').hidden=!begun;
+  $('beginBtn').hidden=begun;
+  guide(WELCOME,false);
+}
+
+async function refresh(){
+  if(!org){showCreate();return}
+  const [d,p]=await Promise.all([
+    api(`/api/events/${org.id}`,{token:org.token}),
+    api(`/api/events/${org.id}/participants`,{token:org.token}),
+  ]);
+  dash=d;people=p.participants;
+  links=d.event.status==='finalised'?(await api(`/api/events/${org.id}/links`,{token:org.token})).links:[];
+  renderOrganiser();
+}
+// a stale or unknown event drops back to the start; a network problem stays on screen
+async function safeRefresh(){
+  try{await refresh()}
+  catch(e){
+    if(e.status===401||e.status===404){
+      saveOrg(null);dash=null;showCreate();
+      say('createMsg',"That event isn't available from this device. Enter its organiser key, or start a new one.",true);
+    }else{
+      showOnly('setup');$('bar').hidden=true;say('msg',e.message,true);
+    }
+  }
+}
+
+function renderOrganiser(){
+  const e=dash.event;
+  $('when').textContent=`${e.name} · budget ₹${e.budgetInr} · deliver by ${prettyDate(e.deliveryDate)}`;
+  $('againP').hidden=false;
+  if(e.status==='finalised'){showOnly('send');renderSend();$('bar').hidden=true}
+  else{showOnly('setup');renderSetup();$('bar').hidden=false}
+}
+
+const rowHtml=(p,i)=>`<li style="--c:${foil(i)}">${swatch(i)}<span class="who"><span class="nm">${esc(p.name)}</span><span class="state">${esc(p.whatsapp)}</span></span><span class="acts"><button class="link small" type="button" data-edit="${p.id}">Edit</button><button class="rm" type="button" data-rm="${p.id}" aria-label="Take ${esc(p.name)} out">${icon('x')}</button></span></li>`;
+const editRow=(p,i)=>`<li class="editing" style="--c:${foil(i)}">${swatch(i)}<form class="edit" data-save="${p.id}"><input name="name" maxlength="60" value="${esc(p.name)}" aria-label="Name"><input name="whatsapp" type="tel" inputmode="tel" value="${esc(p.whatsapp)}" aria-label="WhatsApp number"><button class="btn plum" type="submit">Save</button><button class="link" type="button" data-cancel>Cancel</button></form></li>`;
+
+// the name chits: one per person, dropped into the tin; only new ones fall
+function renderChits(){
+  const shown=people.slice(0,12);
+  const fresh=new Set();
+  $('chits').innerHTML=shown.map((p,i)=>{
+    const drop=chitsReady&&!knownChits.has(p.id);
+    if(drop)fresh.add(p.id);
+    return `<span class="chit${drop?' drop':''}" style="--r:${TILT[i%TILT.length]}deg">${esc(p.name)}</span>`;
+  }).join('')+(people.length>12?`<span class="chit more">+${people.length-12} more</span>`:'');
+  people.forEach(p=>knownChits.add(p.id));
+  chitsReady=true;
+}
+
+function renderSetup(){
+  const n=people.length,drawn=dash.event.status==='drawn';
+  $('setupT').textContent=drawn?'The draw is ready':"Who's in the tin";
+  $('setupHint').textContent=drawn
+    ?'Check the list. Draw again to reshuffle, or finalise to lock it and send everyone their link.'
+    :'Add everyone taking part, including yourself. You need at least three.';
+  $('people').innerHTML=people.map((p,i)=>editing===p.id?editRow(p,i):rowHtml(p,i)).join('');
+  $('empty').textContent=n?'':'Nobody yet. Add the first person above.';
+  $('empty').hidden=n>0;
+  $('redraw').hidden=!drawn;
+  renderChits();
+  $('tinbox').classList.toggle('ready',drawn);
+  const shake=$('shake');
+  shake.disabled=!drawn&&n<3;
+  shake.dataset.action=drawn?'finalise':'draw';
+  shake.innerHTML=drawn?`${icon('check')}Finalise the draw`:`<svg aria-hidden="true"><use href="#i-shake"/></svg>Shake the tin`;
+  $('count').textContent=drawn?`${n} people. Nothing is locked until you finalise.`
+    :n===0?'':n<3?`${n} in the tin. Add ${3-n} more to draw.`:`${n} people in the tin.`;
+  if(drawn)guide('The Secret Santa draw is ready! Draw again if you like, or finalise to lock it in.',true);
+  else if(n===0)guide('Pop your first name in the tin. You need at least three people before we can draw.',false);
+  else if(n<3)guide(`Add ${3-n} more and we can shake the tin.`,false);
+  else guide("Everyone's in! Now comes the exciting part. Let's find out who's gifting whom!",true);
+}
+
+function renderSend(){
+  const total=people.length,sent=dash.delivery.sentManually;
+  guide('Off you go! Send each person their private link, then tap Mark sent as you go.',false);
+  $('sendHint').textContent=`The draw is locked. Send each person their link on WhatsApp, then tap Mark sent. ${sent} of ${total} sent. Anyone with a link can open it, so don't open other people's.`;
+  $('sendList').innerHTML=links.map(l=>{
+    const i=Math.max(0,people.findIndex(p=>p.id===l.participantId));
+    const p=people[i]||{};
+    const done=l.delivery==='sent_manual';
+    return `<li class="${done?'done':''}" style="--c:${foil(i)}">${swatch(i)}<span class="who"><span class="nm">${esc(l.name)}</span><span class="state">${done?icon('check')+'Sent by hand':'Not sent yet'} · ${p.preferencesSubmitted?'ideas added':'no ideas yet'}</span></span><span class="acts"><a class="btn plum" href="${esc(l.whatsappUrl)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn line" type="button" data-copy="${esc(l.revealUrl)}">Copy link</button>${done?'':`<button class="btn line" type="button" data-sent="${l.participantId}">Mark sent</button>`}</span></li>`;
+  }).join('');
+}
+
+// one action at a time; refresh from the server afterwards, then say what happened
+async function act(fn,ok){
+  if(busy)return;busy=true;
+  try{
+    const r=await fn();
+    await safeRefresh();
+    if(ok)flash(typeof ok==='function'?ok(r):ok);
+    return r;
+  }catch(e){
+    await safeRefresh();
+    flash(e.message,true);
+  }finally{busy=false}
+}
+
+$('beginBtn').addEventListener('click',()=>{begun=true;showCreate();$('createForm').querySelector('[name=name]').focus()});
+
+$('createForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const body=Object.fromEntries(new FormData(e.target));
+  body.budgetInr=Number(body.budgetInr||500);
+  say('createMsg','Creating the event…');
+  try{
+    const created=await api('/api/events',{method:'POST',body});
+    saveOrg({id:created.id,token:created.organizerToken});
+    say('createMsg','');
+    await ask('Save your organiser key','This is the only way back into this event from another device, or after clearing this browser. We cannot recover it.','I have saved it',{single:true,key:created.organizerToken});
+    await safeRefresh();
+  }catch(err){say('createMsg',err.message,true)}
+});
+
+$('enterForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const id=e.target.querySelector('[name=id]').value.trim();
+  const token=e.target.querySelector('[name=token]').value.trim();
+  try{
+    await api(`/api/events/${encodeURIComponent(id)}`,{token});
+    saveOrg({id,token});say('enterMsg','');
+    await safeRefresh();
+  }catch(err){say('enterMsg',err.status===401?'That key does not match this event.':err.message,true)}
+});
+
+$('addForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('nm').value.trim(),whatsapp=$('wa').value.trim();
+  if(!name){flash('Type their name first.',true);return}
+  if(whatsapp.replace(/\D/g,'').length<8){flash('Add their WhatsApp number, with the country code. Indian numbers can start with 98… and +91 is added for you.',true);return}
+  const r=await act(()=>api(`/api/events/${org.id}/participants`,{method:'POST',token:org.token,body:{entries:[{name,whatsapp}]}}),'Added.');
+  if(r){$('nm').value='';$('wa').value='+91 ';$('nm').focus()}
+});
+
+$('bulkAdd').addEventListener('click',async()=>{
+  const text=$('bulk').value;
+  const r=await act(()=>api(`/api/events/${org.id}/participants`,{method:'POST',token:org.token,body:{text}}),r=>`Added ${r.added}.`);
+  if(r)$('bulk').value='';
+});
+
+$('people').addEventListener('click',e=>{
+  const edit=e.target.closest('[data-edit]'),rm=e.target.closest('[data-rm]'),cancel=e.target.closest('[data-cancel]');
+  if(cancel){editing=null;renderSetup();return}
+  if(edit){editing=Number(edit.dataset.edit);renderSetup();$('people').querySelector('input[name=name]')?.focus();return}
+  if(rm)act(()=>api(`/api/events/${org.id}/participants/${rm.dataset.rm}`,{method:'DELETE',token:org.token}));
+});
+$('people').addEventListener('submit',e=>{
+  const form=e.target.closest('form[data-save]');
+  if(!form)return;
+  e.preventDefault();
+  const body={name:form.querySelector('[name=name]').value,whatsapp:form.querySelector('[name=whatsapp]').value};
+  editing=null;
+  act(()=>api(`/api/events/${org.id}/participants/${form.dataset.save}`,{method:'PATCH',token:org.token,body}),'Saved.');
+});
+
+// the box shakes and closes while the server draws; the result comes from the server, not the animation
+async function doDraw(){
+  if(busy)return;busy=true;
+  $('shake').disabled=true;
+  const box=$('tinbox');
+  box.classList.add('closed','shaking');
+  document.body.classList.add('shake','wiggle');
+  try{
+    const [r]=await Promise.all([
+      api(`/api/events/${org.id}/draw`,{method:'POST',token:org.token}),
+      new Promise(res=>setTimeout(res,reduced?0:900)),
+    ]);
+    document.body.classList.remove('shake','wiggle');
+    box.classList.remove('shaking','closed');
+    busy=false;
+    await safeRefresh();
+    flash(r.redraw?'Drawn again. Nobody has the same person as before.':'The draw is ready. Finalise it when everyone is in.');
+  }catch(e){
+    document.body.classList.remove('shake','wiggle');
+    box.classList.remove('shaking','closed');
+    busy=false;
+    await safeRefresh();
+    flash(e.message,true);
+  }
+}
+$('shake').addEventListener('click',async()=>{
+  if(dash&&dash.event.status==='drawn'){
+    const ok=await ask('Finalise the draw?',"This locks the names and the draw, so you can't redraw after this. Then you can send everyone their private link.",'Finalise the draw');
+    if(ok)act(()=>api(`/api/events/${org.id}/finalise`,{method:'POST',token:org.token,body:{confirm:true}}),'Locked. Send each person their link below.');
+  }else doDraw();
+});
+$('redraw').addEventListener('click',doDraw);
+
+$('sendList').addEventListener('click',async e=>{
+  const sent=e.target.closest('[data-sent]'),copy=e.target.closest('[data-copy]');
+  if(sent){act(()=>api(`/api/events/${org.id}/links/${sent.dataset.sent}/sent`,{method:'POST',token:org.token}),r=>r.alreadyRecorded?'Already recorded.':'Recorded. Thank you.');return}
+  if(copy){
+    try{await navigator.clipboard.writeText(copy.dataset.copy);flash('Link copied. Paste it into WhatsApp.')}
+    catch(err){flash(`Couldn't copy here. The link is: ${copy.dataset.copy}`,true)}
+  }
+});
+
+async function forget(){
+  const ok=await ask('Forget this event on this device?','The event stays on the server. To get back in, you need its organiser key. Have you saved it?','Forget it here');
+  if(!ok)return;
+  saveOrg(null);dash=null;knownChits.clear();chitsReady=false;begun=false;
+  await safeRefresh();
+}
+$('forget').addEventListener('click',forget);
+$('forget2').addEventListener('click',forget);
+
+// ---- the participant's own page ----
+function fillPrefs(p){
+  const f=$('prefs');
+  [0,1,2].forEach(i=>{const input=f.querySelector(`[name=p${i}]`);input.value=p.preferences[i]||'';input.disabled=p.locked});
+  $('prefsSave').disabled=p.locked;
+  say('prefsMsg',p.locked?'Locked: the draw is finalised.':'');
+}
+async function showIdeas(){
+  const p=await api(`/api/prefs/${encodeURIComponent(myToken)}`);
+  $('hiT').textContent=`Hi ${p.name},`;
+  $('hiP').textContent="The draw isn't finalised yet. Tell your Secret Santa what you'd like. You'll see your match here once the organiser finalises it.";
+  $('sweetWrap').hidden=true;
+  fillPrefs(p);
+  $('prefs').hidden=false;
+}
+function showMatch(r){
+  current=r;
+  $('hiT').textContent=`Hi ${r.you.name},`;
+  $('hiP').textContent="Your Secret Santa sweet is ready. Make sure nobody's looking, then unwrap it.";
+  $('to').textContent=r.recipient.name;
+  $('sweet').style.setProperty('--c',foil(r.you.slot));
+  $('budget').textContent=`Budget ₹${r.budgetInr} · deliver by ${prettyDate(r.deliveryDate)}`;
+  $('sweetWrap').hidden=false;$('prefs').hidden=true;
+  document.body.classList.remove('open');
+  $('unwrap').textContent='Unwrap it';$('unwrap').setAttribute('aria-expanded','false');$('after').textContent='';
+}
+function toggleSweet(){
+  if(!current)return;
+  const open=document.body.classList.toggle('open');
+  $('unwrap').setAttribute('aria-expanded',String(open));
+  $('unwrap').textContent=open?'Wrap it back up':'Unwrap it';
+  const ideas=current.recipient.preferences;
+  $('after').textContent=open?`Keep it secret! ${ideas.length?`Their ideas: ${ideas.join(', ')}.`:'They have not added any ideas yet.'}`:'';
+}
+$('unwrap').addEventListener('click',toggleSweet);
+$('sweet').addEventListener('click',toggleSweet);
+$('prefs').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const list=[0,1,2].map(i=>e.target.querySelector(`[name=p${i}]`).value.trim()).filter(Boolean);
+  try{
+    const r=await api(`/api/prefs/${encodeURIComponent(myToken)}`,{method:'PUT',body:{preferences:list}});
+    fillPrefs({preferences:r.preferences,locked:false});
+    say('prefsMsg',list.length?'Saved. Thank you!':'Saved, with no ideas for now.');
+  }catch(err){say('prefsMsg',err.message,true)}
+});
+
+async function openParticipant(token){
+  myToken=token;
+  showOnly('reveal');$('againP').hidden=true;$('bar').hidden=true;
+  $('when').textContent='Christmas 2026 · for the whole family';
+  try{
+    showMatch(await api(`/api/reveal/${encodeURIComponent(token)}`));
+  }catch(e){
+    if(e.status===409){await showIdeas()}
+    else{
+      $('hiT').textContent=e.status===404?'This link is not valid':"Can't open this right now";
+      $('hiP').textContent=e.status===404?'Ask the person who sent it to send you a new one.':e.message;
+      $('sweetWrap').hidden=true;$('prefs').hidden=true;
+    }
+  }
+}
+
+$('again').addEventListener('click',()=>intro.play());
+intro.then=()=>{if(!$('setup').hidden)$('nm').focus({preventScroll:true})};
+
+(async()=>{
+  if(PARTICIPANT){await openParticipant(decodeURIComponent(PARTICIPANT[2]))}
+  else{await safeRefresh()}
+})();
+}

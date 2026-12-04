@@ -1,0 +1,44 @@
+
+/* ---- the workshop: warm interior, gingerbread guide, name chits in the tin ---- */
+.workshop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#22100a}
+.workshop svg{display:block;width:100%;height:100%}
+.workshop::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(18,6,19,.1),rgba(12,4,14,.8) 78%)}
+body.intro .workshop,body.participant .workshop{display:none}
+body:not(.intro) .workshop{animation:warmIn 1.6s ease-out both}
+@keyframes warmIn{from{opacity:0}to{opacity:1}}
+.fire{animation:flicker 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes flicker{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.04,.97)}}
+body.participant .guide-row{display:none}
+.guide-row{display:flex;gap:14px;align-items:flex-end;margin:0 0 22px}
+.gingerbread{width:104px;height:auto;flex:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.gingerbread .arm{transform-box:fill-box;transform-origin:0% 100%;animation:wave 3.4s ease-in-out infinite}
+@keyframes wave{0%,68%,100%{transform:rotate(0)}76%{transform:rotate(-18deg)}84%{transform:rotate(4deg)}92%{transform:rotate(-12deg)}}
+.gingerbread.cheer{animation:cheer .8s ease-out 2}
+@keyframes cheer{0%,100%{transform:translateY(0)}40%{transform:translateY(-18px) rotate(-3deg)}70%{transform:translateY(0) rotate(2deg)}}
+.bubble{position:relative;background:var(--cream);color:var(--plum);border-radius:16px;padding:14px 16px;font-size:17px;line-height:1.45;box-shadow:0 14px 30px -14px rgba(0,0,0,.75);max-width:46ch}
+.bubble::before{content:"";position:absolute;left:-9px;bottom:22px;border:9px solid transparent;border-right:9px solid var(--cream);border-left:0}
+.bubble p{margin:0}
+.bubble .btn{margin-top:12px;min-height:50px;padding:0 24px}
+.box-area{margin:6px auto 0;max-width:340px;text-align:center}
+.tinbox{position:relative;width:min(280px,80%);margin:0 auto}
+.tinbox svg{display:block;width:100%;height:auto;overflow:visible}
+.tinbox .lid{transform-box:fill-box;transform-origin:0% 100%;transform:rotate(-30deg);transition:transform 1s cubic-bezier(.3,.8,.3,1)}
+.tinbox.ready .lid{transform:rotate(-10deg)}
+.tinbox.closed .lid{transform:rotate(0)}
+.tinbox .seal{transform-box:fill-box;transform-origin:50% 50%;opacity:0;transform:scale(2.2) rotate(-30deg);transition:opacity .4s,transform .7s cubic-bezier(.2,.9,.3,1.2)}
+.tinbox.ready .seal{opacity:1;transform:scale(1) rotate(-10deg);transition-delay:.9s}
+.tinbox.closed .chits{opacity:0;transition:opacity .3s}
+.tinbox.shaking{animation:boxShake .42s linear infinite}
+.tinbox.shaking::after{content:"";position:absolute;inset:-28%;border-radius:50%;background:radial-gradient(circle,rgba(255,210,122,.5),rgba(255,210,122,0) 62%);pointer-events:none;animation:glow .9s ease-in-out infinite alternate}
+@keyframes boxShake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-4px,1px) rotate(-1.5deg)}75%{transform:translate(4px,-1px) rotate(1.5deg)}}
+@keyframes glow{from{opacity:.4}to{opacity:1}}
+.chits{position:absolute;left:12%;right:12%;top:-10%;height:62%;display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;align-content:flex-end;align-items:flex-end;pointer-events:none}
+.chit{position:relative;display:inline-block;padding:5px 12px 6px;background:#fffdf6;color:var(--plum);font-size:13px;font-weight:700;line-height:1.2;border-radius:2px;box-shadow:0 5px 9px -5px rgba(0,0,0,.7);transform:rotate(var(--r,0deg));white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.chit::after{content:"";position:absolute;right:0;bottom:0;border-style:solid;border-width:0 0 10px 10px;border-color:transparent transparent #e7dccb transparent}
+.chit.drop{animation:chitDrop .9s cubic-bezier(.3,.7,.3,1) both}
+@keyframes chitDrop{from{opacity:0;transform:translateY(-110px) rotate(var(--r,0deg)) scale(1.15)}60%{opacity:1}to{opacity:1;transform:translateY(0) rotate(var(--r,0deg))}}
+.chit.more{background:none;box-shadow:none;color:var(--lilac);font-weight:600}
+.chit.more::after{display:none}
+.banner{margin:18px 0 0;font:400 clamp(20px,4vw,28px)/1.15 var(--display);color:var(--gold);text-transform:uppercase;letter-spacing:.02em;text-shadow:0 2px 12px rgba(0,0,0,.6);opacity:0;transition:opacity .6s 1s}
+.tinbox.ready ~ .banner{opacity:1}
+@media (max-width:560px){.guide-row{align-items:flex-end}.gingerbread{width:84px}.bubble{font-size:16px}}

@@ -1,0 +1,42 @@
+
+/* ---------- intro: Santa's cottage, then through the gate ---------- */
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0f0424}
+.scene svg{display:block;width:100%;height:100%}
+.zoom{position:absolute;inset:0;transform-origin:50% 80%}
+.zoom.go{transition:transform 2s cubic-bezier(.65,0,.25,1)}
+body:not(.intro) .scene{display:none}
+body.intro main,body.intro .bar{display:none}
+.tw{animation:tw 3.5s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.smoke circle{transform-box:fill-box;transform-origin:center;animation:smoke 6s linear infinite;opacity:0}
+@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.5}100%{transform:translate(40px,-150px) scale(2.4);opacity:0}}
+.steam path{animation:steam 2.6s ease-in-out infinite;opacity:0;transform-box:fill-box}
+.steam path:nth-child(2){animation-delay:.9s}.steam path:nth-child(3){animation-delay:1.7s}
+@keyframes steam{0%{transform:translateY(4px);opacity:0}30%{opacity:.85}100%{transform:translateY(-16px);opacity:0}}
+.glow{animation:flick 4s ease-in-out infinite}
+@keyframes flick{50%{opacity:.8}}
+.leaf{transform-box:fill-box;transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#gL{transform-origin:left center}#gR{transform-origin:right center}
+.open #gL{transform:scaleX(.12) skewY(-14deg)}.open #gR{transform:scaleX(.12) skewY(14deg)}
+
+.introUI{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;color:var(--cream);
+  padding:calc(max(var(--rim),env(safe-area-inset-top)) + 7vh) calc(var(--rim) + 24px) calc(max(var(--rim),env(safe-area-inset-bottom)) + 26px)}
+.introUI[hidden]{display:none}
+.introUI .big{font:400 clamp(44px,12vw,104px)/1 var(--display);text-shadow:0 3px 24px rgba(10,2,24,.6);transition:opacity .5s}
+.introUI .sub{margin-top:10px;color:var(--lilac);font-size:18px;text-shadow:0 1px 10px rgba(10,2,24,.7);transition:opacity .5s}
+.zooming .introUI .big,.zooming .introUI .sub,.zooming .skip{opacity:0}
+.skip{min-height:44px;background:none;border:0;color:var(--plum);text-decoration:underline;text-underline-offset:4px;font-size:16px;transition:opacity .4s}
+.door{width:min(100%,420px);background:var(--tin);border:2px solid var(--gold);border-radius:18px;padding:20px 20px 18px;box-shadow:0 20px 50px -16px rgba(8,0,20,.85);
+  opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.door p{font-size:19px;color:var(--cream);margin-bottom:14px}
+.door .btn{width:100%;height:60px;font-size:20px}
+.ready .door{opacity:1;transform:none;pointer-events:auto}
+.ready .skip{display:none}
+.flash{position:fixed;inset:0;z-index:6;background:radial-gradient(circle at 50% 55%,#fffaf0,#ffe3a8 55%,#f0c062);opacity:0;pointer-events:none;transition:opacity .45s ease-in}
+.flash.on{opacity:1}.flash.off{transition:opacity .9s ease-out}
+@media (min-aspect-ratio:1/1){
+  .introUI{align-items:flex-start;text-align:left;padding-left:calc(var(--rim) + 6vw)}
+  .introUI .big{font-size:clamp(48px,7vw,104px)}
+  .skip{color:var(--lilac);padding:0}
+  .door{align-self:center}
+}

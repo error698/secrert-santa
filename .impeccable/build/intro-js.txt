@@ -1,0 +1,83 @@
+/* ---------- intro scene: stars, trees, fence, gate ---------- */
+{
+const NS='http://www.w3.org/2000/svg';
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const el=(p,tag,a)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const $=id=>document.getElementById(id);
+for(let i=0;i<140;i++){
+  const y=rnd()*520,c=el($('stars'),'circle',{cx:rnd()*1600,cy:y,r:(rnd()*1.3+.4).toFixed(2),fill:'#fff',opacity:(.35+rnd()*.6*(1-y/600)).toFixed(2)});
+  if(rnd()<.35){c.setAttribute('class','tw');c.style.animationDelay=(rnd()*4).toFixed(2)+'s'}
+}
+function tree(g,x,base,h,col,snow){
+  el(g,'rect',{x:x-h*.035,y:base-h*.12,width:h*.07,height:h*.12,fill:'#2a1418'});
+  for(let i=0;i<3;i++){
+    const by=base-h*.1-i*h*.24,ty=by-h*.42,hw=h*.34*(1-i*.24);
+    el(g,'polygon',{points:`${x-hw},${by} ${x},${ty} ${x+hw},${by}`,fill:col});
+    el(g,'polygon',{points:`${x-hw*.42},${ty+(by-ty)*.42} ${x},${ty} ${x+hw*.42},${ty+(by-ty)*.42} ${x+hw*.15},${ty+(by-ty)*.36} ${x},${ty+(by-ty)*.46} ${x-hw*.15},${ty+(by-ty)*.36}`,fill:snow});
+    el(g,'path',{d:`M${x-hw} ${by} Q${x-hw*.5} ${by-6} ${x} ${by-2} T${x+hw} ${by}`,stroke:snow,'stroke-width':4,fill:'none','stroke-linecap':'round'});
+  }
+}
+for(let x=-20;x<1640;x+=28+rnd()*40){tree($('farTrees'),x,575+Math.sin(x/260)*18+rnd()*14,55+rnd()*60,'#2a1550','#c9bde3')}
+[[60,800,300],[200,790,230],[330,805,280],[470,795,210],[548,775,190],[1052,775,195],[1150,800,270],[1290,790,230],[1420,805,300],[1550,795,240]]
+  .forEach(([x,b,h])=>tree($('nearTrees'),x,b,h,'#1a0b33','#efeaf7'));
+for(let x=588;x<1012;x+=11+rnd()*8){const l=6+rnd()*16;el($('icicles'),'polygon',{points:`${x-3},486 ${x+3},486 ${x},${486+l}`})}
+const F=$('fence');
+const pick=(g,x,top,w=16,bottom=850)=>{el(g,'path',{d:`M${x} ${bottom}V${top+8}L${x+w/2} ${top}L${x+w} ${top+8}V${bottom}Z`,fill:'#eadfcc'});el(g,'ellipse',{cx:x+w/2,cy:top+3,rx:w/2+2,ry:4,fill:'#f8f5fc'})};
+for(const [a,b] of [[-10,712],[888,1610]]){
+  el(F,'rect',{x:a,y:788,width:b-a,height:9,fill:'#d8cab2'});el(F,'rect',{x:a,y:826,width:b-a,height:9,fill:'#d8cab2'});
+  el(F,'rect',{x:a,y:785,width:b-a,height:4,fill:'#f8f5fc'});
+  for(let x=a+6;x<b-10;x+=30)pick(F,x,770+Math.sin(x/37)*3);
+}
+const leaf=(g,x0,dir)=>{el(g,'rect',{x:x0,y:788,width:60,height:8,fill:'#d8cab2'});el(g,'rect',{x:x0,y:826,width:60,height:8,fill:'#d8cab2'});
+  for(let k=0;k<4;k++)pick(g,dir>0?x0+4+k*14:x0+46-k*14,766-k*7,11,846)};
+leaf($('gL'),741,1);leaf($('gR'),799,-1);
+}
+
+/* ---------- intro: watch Santa, glide to the gate, come in ---------- */
+const intro={done:true,then:null};
+{
+const $=id=>document.getElementById(id);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const b=document.body;
+let stage='idle',timer=0;
+$('introSub').textContent=`Christmas ${new Date().getFullYear()} at the North Pole`;
+function arrive(){
+  clearTimeout(timer);stage='in';
+  const z=$('zoom');z.classList.remove('go','open');z.style.transform='';
+  b.classList.remove('intro','zooming','ready');
+  $('introUI').hidden=true;
+  try{sessionStorage.setItem('ss-intro','1')}catch(e){}
+  intro.done=true;intro.then&&intro.then();
+}
+function ready(){stage='ready';b.classList.add('ready');$('comeIn').focus({preventScroll:true})}
+function glide(){
+  if(stage!=='idle')return;stage='gliding';clearTimeout(timer);
+  if(still){ready();return}
+  b.classList.add('zooming');
+  const z=$('zoom'),r=document.getElementById('gate').getBoundingClientRect();
+  const gx=r.left+r.width/2,gy=r.top+r.height*.6,s=Math.min(12,Math.max(5,innerHeight*.75/r.height));
+  z.style.transformOrigin=`${gx}px ${gy}px`;z.classList.add('go');
+  z.style.transform=`translate(${innerWidth/2-gx}px,${innerHeight*.42-gy}px) scale(${s})`;
+  timer=setTimeout(ready,2000);
+}
+function comeIn(){
+  if(stage!=='ready')return;stage='opening';
+  if(still){arrive();return}
+  $('zoom').classList.add('open');b.classList.remove('ready');
+  const f=$('flash');
+  setTimeout(()=>f.classList.add('on'),450);
+  setTimeout(()=>{arrive();f.classList.add('off');f.classList.remove('on')},950);
+  setTimeout(()=>f.classList.remove('off'),2000);
+}
+let seen=false;try{seen=!!sessionStorage.getItem('ss-intro')}catch(e){}
+if(seen){b.classList.remove('intro');$('introUI').hidden=true}
+else{
+  intro.done=false;
+  if(still)$('sceneSvg').pauseAnimations?.();
+  timer=setTimeout(glide,still?0:4200);
+  $('scene').addEventListener('click',glide);
+  $('comeIn').addEventListener('click',comeIn);
+  $('skipIntro').addEventListener('click',arrive);
+}
+}
+

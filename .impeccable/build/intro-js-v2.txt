@@ -1,0 +1,58 @@
+/* ---------- intro: Santa sips, the view glides to the gate, then carries through it ---------- */
+const intro={done:true,then:null,play:null};
+{
+const $=id=>document.getElementById(id);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const b=document.body;
+let stage='idle',timer=0,anim=null,timers=[];
+$('introSub').textContent=`Christmas ${new Date().getFullYear()} at the North Pole`;
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+function clearAll(){clearTimeout(timer);timers.forEach(clearTimeout);timers=[]}
+function reset(){
+  if(anim){anim.cancel();anim=null}
+  const z=$('zoom');z.classList.remove('open');z.style.transformOrigin='';
+}
+function arrive(){
+  clearAll();stage='in';reset();
+  b.classList.remove('intro','zooming');
+  $('introUI').hidden=true;
+  intro.done=true;intro.then&&intro.then();
+}
+/* one continuous camera move: a dolly to Santa, then a single push through the gate.
+   A Web Animation with one timeline, so nothing stalls or restarts at the join. */
+function glide(){
+  if(stage!=='idle')return;stage='gliding';clearTimeout(timer);
+  if(still){arrive();return}
+  b.classList.add('zooming');
+  const z=$('zoom'),svg=$('sceneSvg'),m=svg.getScreenCTM();
+  const pt=(x,y)=>{const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(m)};
+  const a=pt(622,575),c=pt(902,862);                       /* Santa on his bench and the whole gate */
+  const fx=(a.x+c.x)/2,fy=(a.y+c.y)/2;
+  const s1=Math.max(1.2,Math.min(innerWidth*.96/(c.x-a.x),innerHeight*.66/(c.y-a.y)));
+  const G=pt(800,770),s2=s1*3.4;                           /* the gate's threshold */
+  /* transform-origin 0 0: a point p lands at t + s*p, so t = target - s*p */
+  const T=(s,tx,ty)=>`translate(${tx}px,${ty}px) scale(${s})`;
+  z.style.transformOrigin='0 0';
+  anim=z.animate([
+    {transform:T(1,0,0),easing:'cubic-bezier(.55,0,.3,1)'},
+    {transform:T(s1,innerWidth/2-s1*fx,innerHeight*.36-s1*fy),offset:.55,easing:'cubic-bezier(.5,0,.8,.5)'},
+    {transform:T(s2,innerWidth/2-s2*G.x,innerHeight/2-s2*G.y)}
+  ],{duration:3400,fill:'forwards'});
+  later(()=>$('zoom').classList.add('open'),1900);          /* the gate swings as the view reaches it */
+  later(()=>$('flash').classList.add('on'),2700);
+  later(()=>{arrive();const f=$('flash');f.classList.add('off');f.classList.remove('on');later(()=>f.classList.remove('off'),1000)},3400);
+}
+/* plays on every load; "Visit Santa again" in the app replays it */
+function play(){
+  clearAll();stage='idle';intro.done=false;reset();
+  $('introUI').hidden=false;b.classList.add('intro');scrollTo(0,0);
+  $('flash').classList.remove('on','off');
+  if(still)$('sceneSvg').pauseAnimations?.();
+  timer=setTimeout(glide,still?2500:4200);
+}
+$('scene').addEventListener('click',glide);
+$('skipIntro').addEventListener('click',arrive);
+intro.play=play;
+play();
+}
+
