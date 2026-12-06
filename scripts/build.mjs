@@ -1,7 +1,7 @@
 // npm run build: the app has no bundling step, so "build" checks that everything shipped parses:
 // every server and library module, every inline script on the page, and the migration file names.
 import { execFileSync } from 'node:child_process';
-import { readdir, readFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,4 +26,9 @@ for (const file of migrations) {
   if (!/^\d{3}_[\w-]+\.sql$/.test(file)) throw new Error(`Migration name should look like 001_name.sql: ${file}`);
 }
 
-console.log(`build ok: ${modules.length} modules, ${inline.length} inline scripts, ${migrations.length} migration(s)`);
+// Vercel serves the static site from public/. The page stays at index.html for local `npm start`;
+// this copies it for the deployment. public/ is generated, so it is not committed.
+await mkdir(join(root, 'public'), { recursive: true });
+await copyFile(join(root, 'index.html'), join(root, 'public', 'index.html'));
+
+console.log(`build ok: ${modules.length} modules, ${inline.length} inline scripts, ${migrations.length} migration(s); page copied to public/`);
