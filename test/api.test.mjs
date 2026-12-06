@@ -1,6 +1,6 @@
 import { before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp } from '../server.mjs';
+import { createApp } from '../lib/app.mjs';
 import { startTestDatabase, stopTestDatabase, resetDatabase } from './db.mjs';
 
 const roomy = {

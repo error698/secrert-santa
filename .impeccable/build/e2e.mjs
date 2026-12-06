@@ -1,4 +1,4 @@
-import { createApp } from 'file:///D:/secret%20santa/server.mjs';
+import { createApp } from 'file:///D:/secret%20santa/lib/app.mjs';
 import { startTestDatabase, stopTestDatabase, resetDatabase } from 'file:///D:/secret%20santa/test/db.mjs';
 import puppeteer from 'puppeteer-core';
 import { mkdtempSync } from 'node:fs';

@@ -35,6 +35,15 @@ Open http://localhost:3000.
 | `PORT` | `3000` | Port to listen on |
 | `PUBLIC_BASE_URL` | `http://localhost:PORT` | Base for the private links sent to people. Set this to your real domain before sharing links. |
 
+## Deploy to Vercel
+
+- **Layout:** `api/[...path].mjs` is the Vercel function that serves every `/api/*` request. `index.html` is served as the static page, and `vercel.json` sends the personal-link pages (`/reveal/…`, `/prefs/…`) to it. `lib/app.mjs` holds the router that both the function and `npm start` use.
+- **Environment variables** (set in the Vercel project, for Production):
+  - `DATABASE_URL`: the **pooled** Neon connection string (the same as the `DATABASE_URL` in `.env.local`). Mark it sensitive.
+  - `PUBLIC_BASE_URL`: your site address, e.g. `https://your-site.vercel.app`. The function refuses to start without it, so personal links can't point at the wrong place.
+- **Migrations** run from your own machine against the direct connection (`npm run migrate`), not on Vercel.
+- Commit and push, then redeploy. A deployment that hasn't got these variables fails with a server error.
+
 ## Tests
 
 ```

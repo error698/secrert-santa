@@ -54,3 +54,11 @@ None. No testimonials, user counts or press exist; do not invent any.
 ## Accessibility & Inclusion
 
 Mixed-age family audience: large readable text and tap targets, strong contrast, plain wording, respect reduced-motion settings.
+
+## Direction change (decided by the user)
+
+- The product is design-first, not code-first. The backend is too heavy for what the app needs.
+- Target: a static site (no server, no database, no Neon, no Vercel function, no WhatsApp automation). The page keeps the intro, workshop, name chits, tin and reveal design.
+- The draw runs in the browser. Each person receives their match through a personal link that carries the match inside the link.
+- Known trade-offs, accepted by the user: anyone who reads a link can decode it, and the organiser's browser sees every pairing. Real privacy would need a server.
+- Still to decide: whether the organiser keeps events across devices (localStorage only, or nothing saved).

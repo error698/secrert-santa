@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/reveal/:token", "destination": "/index.html" },
+    { "source": "/prefs/:token", "destination": "/index.html" }
+  ]
+}

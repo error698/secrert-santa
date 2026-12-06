@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const modules = [
-  'server.mjs',
+  'lib/app.mjs', 'scripts/serve.mjs', 'api/[...path].mjs',
   'lib/db.mjs', 'lib/draw.mjs', 'lib/limiter.mjs', 'lib/migrate.mjs',
   'lib/parse.mjs', 'lib/phone.mjs', 'lib/store.mjs',
   'scripts/build.mjs', 'scripts/migrate.mjs',

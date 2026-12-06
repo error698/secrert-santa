@@ -66,7 +66,7 @@ main{position:relative;z-index:2;max-width:540px;margin:0 auto;padding:calc(max(
 .btn svg{width:20px;height:20px;flex:none}
 @media (hover:hover){.btn.gold:not(:disabled):hover{background:#e6bd48}.btn.plum:hover{background:var(--tin-lift)}}
 .paste{margin-top:12px}
-.paste summary{cursor:pointer;color:var(--plum-soft);font-size:16px;min-height:40px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+.paste summary{cursor:pointer;color:var(--plum-soft);font-size:16px;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
 .paste textarea{display:block;width:100%;min-height:120px;margin:6px 0 10px;padding:12px 14px;border:2px solid var(--cream-line);border-radius:12px;background:#fffaf2;color:var(--plum);font-size:17px}
 .msg{min-height:24px;margin-top:10px;font-size:16px;color:var(--plum-soft)}
 .msg.err{color:var(--red);font-weight:700}
@@ -104,7 +104,7 @@ main{position:relative;z-index:2;max-width:540px;margin:0 auto;padding:calc(max(
 .done .state,.done .state svg{color:var(--ink)}
 .done .btn.line{color:var(--ink);border-color:var(--ink)}
 .done :focus-visible{outline-color:var(--ink)}
-.state{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:15px;color:var(--plum-soft);font-weight:400}
+.state{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:16px;color:var(--plum-soft);font-weight:400}
 .state svg{width:16px;height:16px;color:var(--green)}
 .who{flex:1 1 0;min-width:min-content;display:flex;flex-direction:column}
 .send .people li .btn{margin-left:auto}
@@ -143,7 +143,7 @@ body.intro .again{display:none}
 .unwrap .btn{min-width:220px;height:58px;font-size:19px}
 .after{margin-top:14px;text-align:center;color:var(--lilac);min-height:28px}
 .mine{margin-top:40px;text-align:center}
-.mine a{color:var(--lilac);text-underline-offset:5px;font-size:16px}
+.mine a{color:var(--lilac);text-underline-offset:5px;font-size:16px;display:inline-flex;align-items:center;min-height:44px}
 
 .guide :focus-visible,dialog :focus-visible{outline-color:var(--plum)}
 .guide .done :focus-visible{outline-color:var(--ink)}
@@ -196,7 +196,7 @@ body.intro main,body.intro .bar{display:none}
 
 /* ---- forms, lists and actions for the organiser and participant pages ---- */
 .field{display:block;margin-top:16px}
-.field>span{display:block;font-weight:700;font-size:15px;color:var(--plum)}
+.field>span{display:block;font-weight:700;font-size:16px;color:var(--plum)}
 .field em{font-style:normal;font-weight:400;color:var(--plum-soft)}
 .field input,.field textarea{display:block;width:100%;margin-top:6px;min-height:50px;padding:0 14px;border:2px solid var(--plum);border-radius:12px;background:#fffaf2;color:var(--plum);font-size:17px}
 .field textarea{min-height:90px;padding:12px 14px}
@@ -211,10 +211,11 @@ form.guide .msg{margin-top:12px}
 .enter{margin-top:22px}
 .enter summary{cursor:pointer;color:var(--lilac);text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center;font-size:16px}
 .enter .guide{margin-top:14px}
-.people .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-left:auto}
-.people .acts .btn{min-height:40px;height:40px;padding:0 12px;font-size:15px}
+.people .acts{display:flex;gap:8px;flex-wrap:nowrap;justify-content:flex-end;align-items:center;margin-left:auto}
+.people .acts .rm{margin-left:8px}
+.people .acts .btn{flex:0 0 auto;min-height:44px;height:44px;padding:0 12px;font-size:16px;white-space:nowrap}
 .people a.btn{display:inline-flex;align-items:center;text-decoration:none}
-.people .link.small{min-height:40px;padding:0 6px}
+.link{min-height:44px;padding:0 8px;background:none;border:0;color:var(--plum);font-weight:700;font-size:17px;text-decoration:underline;text-underline-offset:4px}
 .people li.editing{flex-wrap:wrap}
 .people .edit{display:flex;flex-wrap:wrap;gap:8px;width:100%;align-items:center}
 .people .edit input{flex:1 1 160px;min-height:44px;padding:0 10px;border:2px solid var(--plum);border-radius:10px;background:#fffaf2;color:var(--plum);font-size:16px}
@@ -223,7 +224,7 @@ form.guide .msg{margin-top:12px}
 .budget{margin-top:18px;text-align:center;color:var(--lilac);font-size:16px}
 .prefs{margin-top:28px}
 .bar .btn:disabled{opacity:.5}
-@media (max-width:560px){.people .acts{width:100%;margin-left:0;justify-content:stretch}.people .acts .btn{flex:1 1 30%;justify-content:center;padding:0 8px}}
+@media (max-width:560px){.people li{flex-wrap:wrap}.people .acts{flex:1 0 100%;flex-wrap:wrap;margin-left:0;padding-left:58px;justify-content:flex-end}}
 
 /* ---- the workshop: warm interior, gingerbread guide, name chits in the tin ---- */
 .workshop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#22100a}
@@ -259,7 +260,7 @@ body.participant .guide-row{display:none}
 @keyframes boxShake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-4px,1px) rotate(-1.5deg)}75%{transform:translate(4px,-1px) rotate(1.5deg)}}
 @keyframes glow{from{opacity:.4}to{opacity:1}}
 .chits{position:absolute;left:12%;right:12%;top:-10%;height:62%;display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;align-content:flex-end;align-items:flex-end;pointer-events:none}
-.chit{position:relative;display:inline-block;padding:5px 12px 6px;background:#fffdf6;color:var(--plum);font-size:13px;font-weight:700;line-height:1.2;border-radius:2px;box-shadow:0 5px 9px -5px rgba(0,0,0,.7);transform:rotate(var(--r,0deg));white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.chit{position:relative;display:inline-block;padding:5px 12px 6px;background:#fffdf6;color:var(--plum);font-size:15px;font-weight:700;line-height:1.2;border-radius:2px;box-shadow:0 5px 9px -5px rgba(0,0,0,.7);transform:rotate(var(--r,0deg));white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .chit::after{content:"";position:absolute;right:0;bottom:0;border-style:solid;border-width:0 0 10px 10px;border-color:transparent transparent #e7dccb transparent}
 .chit.drop{animation:chitDrop .9s cubic-bezier(.3,.7,.3,1) both}
 @keyframes chitDrop{from{opacity:0;transform:translateY(-110px) rotate(var(--r,0deg)) scale(1.15)}60%{opacity:1}to{opacity:1;transform:translateY(0) rotate(var(--r,0deg))}}
@@ -543,6 +544,7 @@ body.participant .guide-row{display:none}
         <button class="btn line" id="bulkAdd" type="button">Add these people</button>
       </details>
       <p class="msg" id="msg" role="status"></p>
+      <p class="retry-row"><button class="btn line retry" type="button" hidden>Try again</button></p>
       <ul class="people" id="people"></ul>
       <p class="empty" id="empty"></p>
       <div class="row"><button class="link" id="redraw" type="button" hidden>Draw again</button></div>
@@ -559,6 +561,7 @@ body.participant .guide-row{display:none}
       <p class="hint" id="sendHint"></p>
       <ul class="people" id="sendList"></ul>
       <p class="msg" id="msg2" role="status"></p>
+      <p class="retry-row"><button class="btn line retry" type="button" hidden>Try again</button></p>
     </div>
     <div class="tools">
       <button type="button" id="forget2">Forget this event on this device</button>
@@ -570,9 +573,10 @@ body.participant .guide-row{display:none}
     <div class="hello">
       <h2 id="hiT"></h2>
       <p id="hiP"></p>
+      <p class="retry-row"><button class="btn line retry" type="button" hidden>Try again</button></p>
     </div>
     <div id="sweetWrap" hidden>
-      <div class="sweet" id="sweet">
+      <button class="sweet" id="sweet" type="button" tabindex="-1" aria-hidden="true">
         <span class="slip" id="slip"><small>You're buying a present for</small><strong id="to"></strong></span>
         <svg viewBox="0 55 340 140" aria-hidden="true">
           <g class="twist twL"><path d="M96 125L14 62c-6 22-4 44 6 63-10 19-12 41-6 63z" fill="currentColor"/><path d="M96 125L24 80M96 125L18 125M96 125L24 170" stroke="#000" stroke-opacity=".18" stroke-width="2"/></g>
@@ -580,7 +584,7 @@ body.participant .guide-row{display:none}
           <g class="half top"><path d="M90 125c0-38 30-62 80-62s80 24 80 62z" fill="currentColor"/><path d="M118 92c26-14 80-14 106 0" stroke="#fff" stroke-opacity=".4" stroke-width="7" stroke-linecap="round" fill="none"/></g>
           <g class="half bot"><path d="M90 125c0 38 30 62 80 62s80-24 80-62z" fill="currentColor"/><path d="M90 125c0 38 30 62 80 62s80-24 80-62" fill="#000" fill-opacity=".14"/></g>
         </svg>
-      </div>
+      </button>
       <p class="unwrap"><button class="btn gold" id="unwrap" type="button" aria-expanded="false" aria-controls="slip">Unwrap it</button></p>
       <p class="after" id="after" aria-live="polite"></p>
       <p class="budget" id="budget"></p>
@@ -596,7 +600,7 @@ body.participant .guide-row{display:none}
     </form>
     <p class="mine"><a href="/">Run your own Secret Santa</a></p>
   </section>
-  <p class="again" id="againP"><button type="button" id="again">Visit Santa again</button></p>
+  <p class="again" id="againP"><button type="button" id="again">Replay the opening scene</button></p>
 </main>
 
 <div class="bar" id="bar" hidden>
@@ -720,7 +724,7 @@ function glide(){
   later(()=>$('flash').classList.add('on'),2700);
   later(()=>{arrive();const f=$('flash');f.classList.add('off');f.classList.remove('on');later(()=>f.classList.remove('off'),1000)},3400);
 }
-/* plays on every load; "Visit Santa again" in the app replays it */
+/* plays on every load; "Replay the opening scene" in the app replays it */
 function play(){
   clearAll();stage='idle';intro.done=false;reset();
   $('introUI').hidden=false;b.classList.add('intro');scrollTo(0,0);
@@ -756,16 +760,21 @@ async function api(path,{method='GET',token,body}={}){
   try{
     res=await fetch(path,{method,headers:{...(body!==undefined?{'Content-Type':'application/json'}:{}),...(token?{Authorization:`Bearer ${token}`}:{})},body:body!==undefined?JSON.stringify(body):undefined});
   }catch(e){
-    throw new ApiError(0,"Can't reach the Secret Santa server. Start it with node server.mjs, then open http://localhost:3000.");
+    throw new ApiError(0,"We couldn't reach Secret Santa. Check your connection, then try again.");
   }
   const json=await res.json().catch(()=>({}));
   if(!res.ok){
     const lines=Array.isArray(json.details)?json.details.map(d=>d.line?`Line ${d.line}: ${d.error}`:d.error).filter(Boolean):[];
-    throw new ApiError(res.status,[json.error||'Something went wrong. Please try again.',...lines].join(' '),json.details);
+    throw new ApiError(res.status,[json.error||"We couldn't finish that just now. Try again in a moment.",...lines].join(' '),json.details);
   }
   return json;
 }
 const say=(id,text,err)=>{const m=$(id);m.textContent=text;m.className='msg'+(err?' err':'')};
+// one Try again button per section: shown only when a request failed for a reason a retry can fix
+let retryFn=null;
+const retryButtons=[...document.querySelectorAll('.retry')];
+function offerRetry(fn){retryFn=fn;retryButtons.forEach(b=>{b.hidden=!fn})}
+retryButtons.forEach(b=>b.addEventListener('click',()=>{const f=retryFn;offerRetry(null);f&&f()}));
 const readOrg=()=>{try{const v=JSON.parse(localStorage.getItem(ORG_KEY));return v&&v.id&&v.token?v:null}catch(e){return null}};
 const saveOrg=v=>{org=v;try{v?localStorage.setItem(ORG_KEY,JSON.stringify(v)):localStorage.removeItem(ORG_KEY)}catch(e){}};
 let org=readOrg(), dash=null, people=[], links=[], editing=null, busy=false, myToken=null, current=null;
@@ -790,7 +799,7 @@ function ask(title,body,yes,{single=false,key=''}={}){
     $('dlgNo').onclick=()=>done(false);
     d.oncancel=e=>{e.preventDefault();if(!single)done(false)};
     d.onclick=e=>{if(e.target===d&&!single)done(false)};
-    d.showModal();$('dlgYes').focus();
+    d.showModal();(single?$('dlgYes'):$('dlgNo')).focus();
   });
 }
 
@@ -800,7 +809,7 @@ const flash=(t,err)=>say(dash&&dash.event.status==='finalised'?'msg2':'msg',t,er
 
 function showCreate(){
   showOnly('create');$('bar').hidden=true;$('againP').hidden=false;
-  $('when').textContent='Christmas 2026 · for the whole family';
+  $('when').textContent=`Christmas ${new Date().getFullYear()} · for the whole family`;
   $('createForm').hidden=!begun;
   $('beginBtn').hidden=begun;
   guide(WELCOME,false);
@@ -818,13 +827,15 @@ async function refresh(){
 }
 // a stale or unknown event drops back to the start; a network problem stays on screen
 async function safeRefresh(){
-  try{await refresh()}
+  try{await refresh();offerRetry(null)}
   catch(e){
     if(e.status===401||e.status===404){
-      saveOrg(null);dash=null;showCreate();
+      saveOrg(null);dash=null;showCreate();offerRetry(null);
       say('createMsg',"That event isn't available from this device. Enter its organiser key, or start a new one.",true);
     }else{
       showOnly('setup');$('bar').hidden=true;say('msg',e.message,true);
+      guide("We couldn't load your list just now.",false);
+      offerRetry(safeRefresh);
     }
   }
 }
@@ -837,7 +848,7 @@ function renderOrganiser(){
   else{showOnly('setup');renderSetup();$('bar').hidden=false}
 }
 
-const rowHtml=(p,i)=>`<li style="--c:${foil(i)}">${swatch(i)}<span class="who"><span class="nm">${esc(p.name)}</span><span class="state">${esc(p.whatsapp)}</span></span><span class="acts"><button class="link small" type="button" data-edit="${p.id}">Edit</button><button class="rm" type="button" data-rm="${p.id}" aria-label="Take ${esc(p.name)} out">${icon('x')}</button></span></li>`;
+const rowHtml=(p,i)=>`<li style="--c:${foil(i)}">${swatch(i)}<span class="who"><span class="nm">${esc(p.name)}</span><span class="state">${esc(p.whatsapp)}</span></span><span class="acts"><button class="link small" type="button" data-edit="${p.id}" aria-label="Edit ${esc(p.name)}">Edit</button><button class="rm" type="button" data-rm="${p.id}" aria-label="Take ${esc(p.name)} out">${icon('x')}</button></span></li>`;
 const editRow=(p,i)=>`<li class="editing" style="--c:${foil(i)}">${swatch(i)}<form class="edit" data-save="${p.id}"><input name="name" maxlength="60" value="${esc(p.name)}" aria-label="Name"><input name="whatsapp" type="tel" inputmode="tel" value="${esc(p.whatsapp)}" aria-label="WhatsApp number"><button class="btn plum" type="submit">Save</button><button class="link" type="button" data-cancel>Cancel</button></form></li>`;
 
 // the name chits: one per person, dropped into the tin; only new ones fall
@@ -885,7 +896,7 @@ function renderSend(){
     const i=Math.max(0,people.findIndex(p=>p.id===l.participantId));
     const p=people[i]||{};
     const done=l.delivery==='sent_manual';
-    return `<li class="${done?'done':''}" style="--c:${foil(i)}">${swatch(i)}<span class="who"><span class="nm">${esc(l.name)}</span><span class="state">${done?icon('check')+'Sent by hand':'Not sent yet'} · ${p.preferencesSubmitted?'ideas added':'no ideas yet'}</span></span><span class="acts"><a class="btn plum" href="${esc(l.whatsappUrl)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn line" type="button" data-copy="${esc(l.revealUrl)}">Copy link</button>${done?'':`<button class="btn line" type="button" data-sent="${l.participantId}">Mark sent</button>`}</span></li>`;
+    return `<li class="${done?'done':''}" style="--c:${foil(i)}">${swatch(i)}<span class="who"><span class="nm">${esc(l.name)}</span><span class="state">${done?icon('check')+'Sent by hand':'Not sent yet'} · ${p.preferencesSubmitted?'ideas added':'no ideas yet'}</span></span><span class="acts"><a class="btn plum" href="${esc(l.whatsappUrl)}" target="_blank" rel="noopener" aria-label="WhatsApp to ${esc(l.name)}">WhatsApp</a><button class="btn line" type="button" data-copy="${esc(l.revealUrl)}" aria-label="Copy link for ${esc(l.name)}">Copy link</button>${done?'':`<button class="btn line" type="button" data-sent="${l.participantId}" aria-label="Mark sent for ${esc(l.name)}">Mark sent</button>`}</span></li>`;
   }).join('');
 }
 
@@ -900,6 +911,7 @@ async function act(fn,ok){
   }catch(e){
     await safeRefresh();
     flash(e.message,true);
+    if(e.status===0||e.status>=500)offerRetry(()=>act(fn,ok));
   }finally{busy=false}
 }
 
@@ -949,7 +961,12 @@ $('people').addEventListener('click',e=>{
   const edit=e.target.closest('[data-edit]'),rm=e.target.closest('[data-rm]'),cancel=e.target.closest('[data-cancel]');
   if(cancel){editing=null;renderSetup();return}
   if(edit){editing=Number(edit.dataset.edit);renderSetup();$('people').querySelector('input[name=name]')?.focus();return}
-  if(rm)act(()=>api(`/api/events/${org.id}/participants/${rm.dataset.rm}`,{method:'DELETE',token:org.token}));
+  if(rm){
+    const who=people.find(p=>String(p.id)===rm.dataset.rm);
+    const drawn=!!(dash&&dash.event.status==='drawn');
+    ask(`Take ${who?who.name:'this person'} out?`,drawn?"They'll be removed from the list. The draw is already done, so it will be cleared and you'll need to draw again.":"They'll be removed from the list.",'Take them out')
+      .then(ok=>{if(ok)act(()=>api(`/api/events/${org.id}/participants/${rm.dataset.rm}`,{method:'DELETE',token:org.token}))});
+  }
 });
 $('people').addEventListener('submit',e=>{
   const form=e.target.closest('form[data-save]');
@@ -983,17 +1000,16 @@ async function doDraw(){
     busy=false;
     await safeRefresh();
     flash(e.message,true);
+    if(e.status===0||e.status>=500)offerRetry(()=>doDraw());
   }
 }
 $('shake').addEventListener('click',async()=>{
   if(dash&&dash.event.status==='drawn'){
     const ok=await ask('Finalise the draw?',"This locks the names and the draw, so you can't redraw after this. Then you can send everyone their private link.",'Finalise the draw');
     if(ok)act(()=>api(`/api/events/${org.id}/finalise`,{method:'POST',token:org.token,body:{confirm:true}}),'Locked. Send each person their link below.');
-  }else if(await ask('Shake the tin?','This draws the names now. Nothing reaches anyone until you finalise, and you can draw again until then.','Shake the tin')) doDraw();
+  }else doDraw();
 });
-$('redraw').addEventListener('click',async()=>{
-  if(await ask('Draw again?','This reshuffles everyone. Nobody gets the same person as before, and nothing is locked until you finalise.','Draw again')) doDraw();
-});
+$('redraw').addEventListener('click',()=>doDraw());
 
 $('sendList').addEventListener('click',async e=>{
   const sent=e.target.closest('[data-sent]'),copy=e.target.closest('[data-copy]');
@@ -1045,7 +1061,7 @@ function toggleSweet(){
   $('unwrap').setAttribute('aria-expanded',String(open));
   $('unwrap').textContent=open?'Wrap it back up':'Unwrap it';
   const ideas=current.recipient.preferences;
-  $('after').textContent=open?`Keep it secret! ${ideas.length?`Their ideas: ${ideas.join(', ')}.`:'They have not added any ideas yet.'}`:'';
+  $('after').textContent=open?`Keep it secret! You're buying for ${current.recipient.name}. ${ideas.length?`Their ideas: ${ideas.join(', ')}.`:'They have not added any ideas yet.'}`:'';
 }
 $('unwrap').addEventListener('click',toggleSweet);
 $('sweet').addEventListener('click',toggleSweet);
@@ -1062,12 +1078,14 @@ $('prefs').addEventListener('submit',async e=>{
 async function openParticipant(token){
   myToken=token;
   showOnly('reveal');$('againP').hidden=true;$('bar').hidden=true;
-  $('when').textContent='Christmas 2026 · for the whole family';
+  $('when').textContent=`Christmas ${new Date().getFullYear()} · for the whole family`;
+  $('hiT').textContent='Opening your link…';offerRetry(null);
   try{
     showMatch(await api(`/api/reveal/${encodeURIComponent(token)}`));
   }catch(e){
     if(e.status===409){await showIdeas()}
     else{
+      if(e.status===0||e.status>=500)offerRetry(()=>openParticipant(token));
       $('hiT').textContent=e.status===404?'This link is not valid':"Can't open this right now";
       $('hiP').textContent=e.status===404?'Ask the person who sent it to send you a new one.':e.message;
       $('sweetWrap').hidden=true;$('prefs').hidden=true;
@@ -1080,7 +1098,7 @@ intro.then=()=>{if(!$('setup').hidden)$('nm').focus({preventScroll:true})};
 
 (async()=>{
   if(PARTICIPANT){await openParticipant(decodeURIComponent(PARTICIPANT[2]))}
-  else{await safeRefresh()}
+  else{if(org)guide('Loading your event…');await safeRefresh()}
 })();
 }
 </script>
