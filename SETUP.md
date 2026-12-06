@@ -37,7 +37,7 @@ Open http://localhost:3000.
 
 ## Deploy to Vercel
 
-- **Layout:** `api/[...path].mjs` is the Vercel function that serves every `/api/*` request. `index.html` is served as the static page, and `vercel.json` sends the personal-link pages (`/reveal/…`, `/prefs/…`) to it. `lib/app.mjs` holds the router that both the function and `npm start` use.
+- **Layout:** `api/index.mjs` is the Vercel function that serves every `/api/*` request. `index.html` is served as the static page, and `vercel.json` sends the personal-link pages (`/reveal/…`, `/prefs/…`) to it. `lib/app.mjs` holds the router that both the function and `npm start` use.
 - **Environment variables** (set in the Vercel project, for Production):
   - `DATABASE_URL`: the **pooled** Neon connection string (the same as the `DATABASE_URL` in `.env.local`). Mark it sensitive.
   - `PUBLIC_BASE_URL`: your site address, e.g. `https://your-site.vercel.app`. The function refuses to start without it, so personal links can't point at the wrong place.
